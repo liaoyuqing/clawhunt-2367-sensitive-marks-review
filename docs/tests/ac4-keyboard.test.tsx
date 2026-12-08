@@ -100,4 +100,26 @@ describe('AC4 J/K 在待处置标记之间跳转', () => {
     expect(activeRowId()).toBe(pendingIds[0]);
     expect(activeRowId()).not.toBe(pendingIds[pendingIds.length - 1]);
   });
+
+  it('初始未选中时按 K 不选中任何条目（保持 null）', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    expect(activeRowId()).toBeNull();
+    await user.keyboard('k');
+    expect(activeRowId()).toBeNull();
+  });
+
+  it('初始未选中时按 J 选中第一条待处置标记', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    const pendingIds = screen
+      .getAllByTestId('mark-item')
+      .filter((el) => el.getAttribute('data-mark-status') === 'pending')
+      .map((el) => el.getAttribute('data-mark-id'));
+    expect(activeRowId()).toBeNull();
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(pendingIds[0]);
+  });
 });

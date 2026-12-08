@@ -1,5 +1,5 @@
 # 本单实测汇总（命令行现算，非手写估计）
-# 生成时间(UTC): 2026-12-08T05:42:39.633Z
+# 生成时间(UTC): 2026-12-08T06:42:09.582Z
 
 [环境]
 node v26.13.1
@@ -8,8 +8,8 @@ os Windows_NT 10.0.26300
 
 [单元测试] 命令: npx vitest run --reporter=dot
   Test Files  4 passed (4)
-  Tests  14 passed (14)
-  Duration  42.75s
+  Tests  18 passed (18)
+  Duration  44.51s (transform 12.04s, setup 4.89s, collect 139.54s, tests 3.89s, environment 9.00s, prepare 924ms)
   EXIT=0（原始输出见 docs/checks/vitest-output.log；首行 RUN 中的工程路径已按仓库相对形式记为 <repo-root>）
 
 [类型检查] 命令: npx tsc --noEmit
@@ -26,7 +26,7 @@ os Windows_NT 10.0.26300
 
 [构建] 命令: npx vite build
   dist/assets/index-Bxa7OLz6.css  31177 bytes
-  dist/assets/index-C9svOYTR.js  250283 bytes
+  dist/assets/index-D7wAyAiH.js  250282 bytes
   EXIT=0
 
 [录屏] 文件: evidence/recordings/jk-navigation.webm

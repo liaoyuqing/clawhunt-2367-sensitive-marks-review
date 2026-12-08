@@ -2,6 +2,8 @@
 
 会员空间平台工作台页面 `/workbench/ip/projects/:id/sensitive` 的前端实现。左侧为转写全文，敏感片段按类型不同底色 + 图标标红；右侧为可筛选的标记列表与逐条处置面板。全部数据为虚构 mock，不含任何真实个人信息或客户名称。
 
+本仓库为**公开仓库**（匿名可 clone / 浏览，无需邀请或凭据）；仓库内无 token、私钥、访问密钥，运行不需要任何外部账号。如需私有交付，可由订单方另行转移所有权。
+
 ## 技术栈
 
 - React 18 + TypeScript + Vite 5
@@ -16,7 +18,7 @@
 - 本地开发：`npm run dev`（Vite 开发服务器，端口 5273，仅本机回环）。
 - 生产构建：`npm run build`，产物输出到 `dist/`。
 - 类型检查：`npm run typecheck`，期望输出为空并按退出码 0 结束。
-- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 16 passed`。
+- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 18 passed`。
 - 预览构建产物：`npm run preview`（端口 5273）。
 
 ## 目录结构
@@ -102,13 +104,14 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 ## 快捷键
 
 - `J`：跳到下一条待处置标记；`K`：跳到上一条；到首条/末条即停住，不循环（`nextPendingIndex` 把目标下标夹在 `[0, len-1]`）。
+- 初始未选中时：`J` 落到第一条待处置标记，`K` 不选中任何条目（`nextPendingIndex` 对 `curIdx < 0` 反向返回 -1）。
 - 焦点在 `input` / `textarea` / contenteditable 时不响应，避免与说明输入冲突。
 - 卸载组件时移除 `keydown` 监听。
 
 ## 证据与复跑
 
 - 截图：`evidence/screenshots/`（01 四类高亮含图例与只读会话徽标、02 筛选后列表、03 保留说明不足按钮禁用、04 低权限令牌与主管令牌对照、05 全部处置后就绪横幅）。
-- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长以容器计 6.44 秒（`ffprobe` 现测）、以端到端墙钟计 6.5 秒（`capture-report.json` 的 `ac4_video.durationMs`），连续按 J 三次、K 两次，可见高亮在待处置条目间移动并跳过已处置条目。
+- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长以容器计 8.52 秒（`ffprobe` 现测）、以页面报告计 8.61 秒（`capture-report.json` 的 `ac4_video.durationMs`，8.614s），先按 K 两次（停住不动）再连按 J 至末条、末条再按 J 停住，可见高亮在待处置条目间移动并跳过已处置条目。
 - 机器可读日志：`docs/checks/ac-evidence.log`（AC / 状态项 / 期望值 / 实测值 / 证据文件）；`docs/checks/vitest-output.log`（真实测试输出）；`docs/checks/measure.log`（测试数、退出码、构建产物、文件大小、录屏时长的命令行现算结果）。
 - 重新取证：先 `npm run build` 并启动 `npm run preview`，再用环境变量 `BASE_URL` 指定预览地址、`PW_PATH` 指向本地 Playwright 安装目录，运行 `node scripts/capture.cjs`；随后依次运行 `node scripts/ac-log.cjs` 与 `node scripts/measure-log.cjs` 重新生成同值文本日志。脚本不内置任何主机地址，未设 `BASE_URL` 时直接报错退出。
 - 日志里的路径一律写仓库相对形式（`vitest-output.log` 首行记为 `RUN v2.1.9 <repo-root>`），不含本机绝对路径。
