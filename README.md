@@ -1,0 +1,107 @@
+# 敏感内容标红视图与逐条处置（clawhunt-2367-sensitive-marks-review）
+
+会员空间平台工作台页面 `/workbench/ip/projects/:id/sensitive` 的前端实现。左侧为转写全文，敏感片段按类型不同底色 + 图标标红；右侧为可筛选的标记列表与逐条处置面板。全部数据为虚构 mock，不含任何真实个人信息或客户名称。
+
+## 技术栈
+
+- React 18 + TypeScript + Vite 5
+- TDesign React 组件库与图标（tdesign-react / tdesign-icons-react）
+- 测试：Vitest 2 + Testing Library（jsdom）
+- 取证：Playwright（仅用于截图与录屏，非运行依赖）
+
+## 依赖与运行环境
+
+- Node.js 18 及以上（本机实测 Node 26）。
+- 安装依赖：`npm install`（或使用工作区共享依赖池 `deps-pool.mjs link` 后即有 node_modules）。
+- 本地开发：`npm run dev`（Vite 开发服务器，端口 5273，仅本机回环）。
+- 生产构建：`npm run build`，产物输出到 `dist/`。
+- 类型检查：`npm run typecheck`，期望输出为空并按退出码 0 结束。
+- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 12 passed`。
+- 预览构建产物：`npm run preview`（端口 5273）。
+
+## 目录结构
+
+```text
+src/
+  pages/SensitivePage.tsx          页面装配、状态、快捷键与处置编排
+  components/SensitiveTextViewer   左侧全文与高亮渲染（span 数组，不用 innerHTML）
+  components/MarkList              右侧标记列表
+  components/MarkFilterBar         类型 / 处置状态 / 只看待处置 筛选
+  components/DispositionPanel      保留 / 删除 / 需补授权 / 改为保留
+  components/LegendBar             四类图例
+  components/SelectionAddDialog    全文选词新增标记
+  components/ReadyBanner           全部处置后的发布就绪横幅
+  components/TypeIcon              四类专属图标
+  services/ipSensitive.ts          接口桩（内存 mock 后端，契约见下）
+  lib/segment.ts                   区间求交切片纯函数
+  lib/marks.ts                     状态机与可用操作判定
+  lib/typeMeta.ts                  配色、优先级、标签常量
+  hooks/useMarkNavigation.ts       J/K 跳转
+  mock/sensitive.ts                虚构转写与 16 条标记（四类各 4 条，含跨类型重叠与已处置）
+docs/tests/                        四组单元测试 + setup
+docs/checks/                       实跑测试日志与 ac-evidence.log
+evidence/screenshots/              五张 Playwright 真实截图
+evidence/recordings/               J/K 录屏（external Playwright 录制）
+scripts/capture.cjs                Playwright 取证脚本
+```
+
+## 接口契约（mock 同此实现）
+
+- `GET /api/ip/projects/{id}/transcript` → `{ project_id, text, marks[] }`
+- `PATCH /api/ip/marks/{markId}` body `{ action:'keep'|'delete'|'need_license', note }` → `{ mark }`
+- `POST /api/ip/marks` body `{ project_id,start,end,type,reason }` → `{ mark }`（区间已存在返回 409）
+- `GET /api/iam/me/permissions` → `{ permissions:[] }`，含 `ip.sensitive.override_license` 即为主管
+- 错误码：`OVERRIDE_FORBIDDEN`（403，非主管改保留）、`NOTE_TOO_SHORT`（422，说明不足 5 字）、`MARK_EXISTS`（409）
+
+marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'rule'|'model'|'both'|'manual', reason, confidence, status:'pending'|'kept'|'deleted'|'need_license', note, updated_by, updated_at }`。
+
+## 四类配色与图标（底色 + 图标双重区分，不只靠颜色）
+
+| 类型 | 中文名 | 底色 | 边框 | 图标 |
+| --- | --- | --- | --- | --- |
+| pii | 他人信息 | #FEF2F2 | #DC2626 | 用户 User |
+| commercial | 未公开商业数据 | #FFF7ED | #EA580C | 柱状图 ChartBar |
+| brand | 未授权品牌 | #F5F3FF | #7C3AED | 标签 Tag |
+| other | 其他 | #EFF6FF | #2563EB | 信息 InfoCircle |
+
+每个高亮节点 `span` 内含 `data-icon=<type>` 图标元素；四类底色由 `getComputedStyle` 去重后为 4 种。
+
+## 区间求交与优先级规则
+
+`lib/segment.ts` 的 `buildSegments(text, marks)` 将所有标记区间端点排序，切分为互不重叠的相邻片段；每片段收集覆盖它的全部标记：
+
+- 取色与图标按类型优先级 `他人信息 > 未公开商业数据 > 未授权品牌 > 其他`；
+- 节点 `data-mark-ids` 挂出覆盖该片段的**全部**标记 id（跨类型重叠时多个）；
+- 全部覆盖标记均已处置（保留 / 删除）时片段不透明度降为 0.55 并加「已处置」角标，仍保留底色便于复核；
+- 脏数据（起点≥终点、超出文本长度、完全重复区间、重复 id）在 `normalizeMarks` 内裁剪去重，不抛错导致白屏；全部裁掉时列表与全文显示空态。
+
+渲染使用 `span` 数组而非 `innerHTML` / `dangerouslySetInnerHTML`：转写文本与标记理由均为外部输入，直接用危险 HTML 注入会带来脚本注入风险，故按片段拼装 React 元素，文本自动转义。
+
+## 权限矩阵
+
+| 操作 | 普通员工 | 主管 |
+| --- | --- | --- |
+| 保留（说明 ≥ 5 字） | 可 | 可 |
+| 删除（二次确认） | 可 | 可 |
+| 需补授权（说明 ≥ 5 字） | 可 | 可 |
+| need_license 改为保留 | 按钮不渲染 | 可 |
+
+非主管账号不渲染 `override-to-keep` 节点（不是置灰）；后端对非主管仍返回 403，前端捕获后提示「该操作需要主管权限」。
+
+## 快捷键
+
+- `J`：跳到下一条待处置标记；`K`：跳到上一条；到边界循环并提示。
+- 焦点在 `input` / `textarea` / contenteditable 时不响应，避免与说明输入冲突。
+- 卸载组件时移除 `keydown` 监听。
+
+## 证据与复跑
+
+- 截图：`evidence/screenshots/`（01 四类高亮含图例、02 筛选后列表、03 保留说明不足按钮禁用、04 非主管与主管对照、05 全部处置后就绪横幅）。
+- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长约 6.7 秒，连续按 J 三次、K 两次，可见高亮在待处置条目间移动并跳过已处置条目。
+- 机器可读日志：`docs/checks/ac-evidence.log`（AC / 状态项 / 期望值 / 实测值 / 证据文件）；`docs/checks/vitest-output.log`（真实测试输出）。
+- 重新取证：先 `npm run build` 并启动 `npm run preview`，再运行 `node scripts/capture.cjs`（需可达 Playwright，可通过环境变量 `PW_PATH` 指向其安装目录）。
+
+## 已知说明
+
+- 全部数据来自 `src/mock/sensitive.ts`，接口为内存接口桩，尚未对接真实后端。
+- 客户名称、真实个人与企业信息一律未出现，示例手机号/证件号/邮箱均为虚构或掩码。
