@@ -1,5 +1,5 @@
 # AC 证据日志（与截图/录屏同值；由 Playwright 真实渲染与 vitest 实测生成）
-# 生成时间(UTC): 2026-12-08T07:32:47.016Z
+# 生成时间(UTC): 2026-12-08T07:55:07.286Z
 # 字段: AC | 状态项 | 期望值 | 实测值 | 证据文件
 
 ## AC1 四类标记不同底色与图标，图例完整（截图）
@@ -45,7 +45,7 @@ AC4 | 首条再按 K | 停在首条，不回绕到末条 | k1、k2 关键点均�
 AC4 | 末条再按 J | 停在末条，不回绕到首条 | j-end 关键点与末条待处置条目同 id | evidence/recordings/jk-navigation.webm
 AC4 | 录屏时长（两种口径：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 8.520000s（ffprobe 现测）／页面报告 8576ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm
 AC4 | 录屏文件大小 | 文件存在 | 2204123 bytes | evidence/recordings/jk-navigation.webm
-AC4 | 初始未选中 K 不动 / 初始 J 落首条 / 边界不回绕 / 输入框不响应 / unmount 失效 | 5 项各有用例 | ac4 七项通过（含上列 5 项） | docs/tests/ac4-keyboard.test.tsx:15,42,57,69,87,103,112
+AC4 | 初始未选中 K 不动 / 初始 J 落首条 / 边界不回绕 / 输入框不响应 / unmount 失效 / 全量待处置序列跳过已处置 | 6 项各有用例 | ac4 八项用例通过（含上列 6 项） | docs/tests/ac4-keyboard.test.tsx:15,42,57,69,87,103,112,126
 
 ## 附加 筛选与就绪横幅
 Filter | type=commercial 且 status=pending 的列表行数 | 仅出现 commercial/pending | rows=3 | evidence/screenshots/02-filtered-list.png

@@ -45,7 +45,7 @@ const probe = require('node:child_process')
   .trim();
 L.push('AC4 | 录屏时长（两种口径：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 ' + probe + 's（ffprobe 现测）／页面报告 ' + report.ac4_video.durationMs + 'ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm');
 L.push('AC4 | 录屏文件大小 | 文件存在 | ' + report.ac4_video.size + ' bytes | evidence/recordings/jk-navigation.webm');
-L.push('AC4 | 初始未选中 K 不动 / 初始 J 落首条 / 边界不回绕 / 输入框不响应 / unmount 失效 | 5 项各有用例 | ac4 七项通过（含上列 5 项） | docs/tests/ac4-keyboard.test.tsx:15,42,57,69,87,103,112');
+L.push('AC4 | 初始未选中 K 不动 / 初始 J 落首条 / 边界不回绕 / 输入框不响应 / unmount 失效 / 全量待处置序列跳过已处置 | 6 项各有用例 | ac4 八项用例通过（含上列 6 项） | docs/tests/ac4-keyboard.test.tsx:15,42,57,69,87,103,112,126');
 L.push('');
 L.push('## 附加 筛选与就绪横幅');
 L.push('Filter | type=commercial 且 status=pending 的列表行数 | 仅出现 commercial/pending | rows=' + report.ac_filter.rows + ' | evidence/screenshots/02-filtered-list.png');
