@@ -16,7 +16,7 @@
 - 本地开发：`npm run dev`（Vite 开发服务器，端口 5273，仅本机回环）。
 - 生产构建：`npm run build`，产物输出到 `dist/`。
 - 类型检查：`npm run typecheck`，期望输出为空并按退出码 0 结束。
-- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 14 passed`。
+- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 16 passed`。
 - 预览构建产物：`npm run preview`（端口 5273）。
 
 ## 目录结构
@@ -101,7 +101,7 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 
 ## 快捷键
 
-- `J`：跳到下一条待处置标记；`K`：跳到上一条；到边界循环并提示。
+- `J`：跳到下一条待处置标记；`K`：跳到上一条；到首条/末条即停住，不循环（`nextPendingIndex` 把目标下标夹在 `[0, len-1]`）。
 - 焦点在 `input` / `textarea` / contenteditable 时不响应，避免与说明输入冲突。
 - 卸载组件时移除 `keydown` 监听。
 

@@ -1,5 +1,5 @@
 # 本单实测汇总（命令行现算，非手写估计）
-# 生成时间(UTC): 2026-12-08T04:51:08.680Z
+# 生成时间(UTC): 2026-12-08T05:42:39.633Z
 
 [环境]
 node v26.13.1
@@ -25,14 +25,14 @@ os Windows_NT 10.0.26300
   count=5
 
 [构建] 命令: npx vite build
-  dist/assets/index-BFN6GdA6.js  250349 bytes
   dist/assets/index-Bxa7OLz6.css  31177 bytes
+  dist/assets/index-C9svOYTR.js  250283 bytes
   EXIT=0
 
 [录屏] 文件: evidence/recordings/jk-navigation.webm
-  容器时长(ffprobe 现测 duration)=6.440000s；页面报告(capture-report.json ac4_video.durationMs)=6500ms（端到端墙钟，含页面加载与停顿）
-  两者均 < 20000ms；size=2006444 bytes；vp9 1280x820 25fps
-  序列: start=null@1393ms -> j1=mk-001@2213ms -> j2=mk-002@3033ms -> j3=mk-004@3852ms -> k1=mk-002@4670ms -> k2=mk-001@5486ms
+  容器时长(ffprobe 现测 duration)=8.520000s；页面报告(capture-report.json ac4_video.durationMs)=8614ms（端到端墙钟，含页面加载与停顿）
+  两者均 < 20000ms；size=2223881 bytes；vp9 1280x820 25fps
+  序列: start=null@1438ms -> j1=mk-001@2271ms -> k1=mk-001@3086ms -> k2=mk-001@3899ms -> j2=mk-002@4712ms -> j3=mk-004@4978ms -> j4=mk-005@5242ms -> j5=mk-007@5504ms -> j6=mk-008@5779ms -> j7=mk-009@6041ms -> j8=mk-010@6304ms -> j9=mk-016@6578ms -> j10=mk-013@6849ms -> j11=mk-014@7119ms -> j12=mk-015@7386ms -> j-end=mk-015@8004ms
 
 [Playwright 取证] 命令: node scripts/capture.cjs（BASE_URL 指向本地预览服务，PW_PATH 指向本地 Playwright）
   evidence/capture-report.json 记录四类高亮、筛选、禁用、角色对照、就绪横幅与 J/K 录屏序列

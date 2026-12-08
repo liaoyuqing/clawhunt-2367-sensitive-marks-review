@@ -140,10 +140,7 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
     {
       statuses: filtered.map((m) => ({ id: m.id, status: m.status })),
       onSelect: selectMark,
-      getCurrentId: () => navIdRef.current,
-      onLoop: (dir) => {
-        void MessagePlugin.info(dir === 'start' ? '已回到第一条待处置' : '已到最后一条待处置');
-      }
+      getCurrentId: () => navIdRef.current
     },
     marks.length > 0
   );

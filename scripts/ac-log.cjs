@@ -34,16 +34,18 @@ L.push('AC3 | 入参伪造 role/isSupervisor 字段 | 仍按令牌判定 403 | �
 L.push('');
 L.push('## AC4 J/K 在待处置标记之间跳转（录屏）');
 for (const s of report.ac4_video.sequence) {
-  L.push('AC4 | 关键点 ' + s.label + '（约 ' + s.t + 'ms） | J/J/J/K/K 逐次推进 | ' + (s.active === null ? 'null（未选中）' : s.active) + ' | evidence/recordings/jk-navigation.webm');
+  L.push('AC4 | 关键点 ' + s.label + '（约 ' + s.t + 'ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | ' + (s.active === null ? 'null（未选中）' : s.active) + ' | evidence/recordings/jk-navigation.webm');
 }
-L.push('AC4 | J 第 3 次跳过已处置条目 | 只落在待处置条目 | j3 落在第 3 条待处置条目，已处置条目未被选中 | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | 连续按 J 时跳过已处置条目 | 只落在待处置条目 | 序列中各 j 关键点均为 pending 条目，已处置条目未被选中 | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | 首条再按 K | 停在首条，不回绕到末条 | k1、k2 关键点均为首条待处置条目 | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | 末条再按 J | 停在末条，不回绕到首条 | j-end 关键点与末条待处置条目同 id | evidence/recordings/jk-navigation.webm');
 const probe = require('node:child_process')
   .execSync('ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 evidence/recordings/jk-navigation.webm')
   .toString()
   .trim();
 L.push('AC4 | 录屏时长（两种口径：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 ' + probe + 's（ffprobe 现测）／页面报告 ' + report.ac4_video.durationMs + 'ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm');
 L.push('AC4 | 录屏文件大小 | 文件存在 | ' + report.ac4_video.size + ' bytes | evidence/recordings/jk-navigation.webm');
-L.push('AC4 | J/K 循环 / 输入框不响应 / unmount 失效 | 3 条单测通过 | ac4 三项通过 | docs/tests/ac4-keyboard.test.tsx');
+L.push('AC4 | J/K 停在边界不回绕 / 输入框不响应 / unmount 失效 | 5 条单测通过 | ac4 五项通过 | docs/tests/ac4-keyboard.test.tsx');
 L.push('');
 L.push('## 附加 筛选与就绪横幅');
 L.push('Filter | type=commercial 且 status=pending 的列表行数 | 仅出现 commercial/pending | rows=' + report.ac_filter.rows + ' | evidence/screenshots/02-filtered-list.png');

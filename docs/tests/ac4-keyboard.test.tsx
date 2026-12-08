@@ -12,7 +12,7 @@ function activeRowId(): string | null {
 describe('AC4 J/K 在待处置标记之间跳转', () => {
   beforeEach(() => __resetMock());
 
-  it('J 依次跳到待处置标记并循环，K 反向', async () => {
+  it('J 依次跳到待处置标记，K 反向，到首尾即停住不循环', async () => {
     const user = userEvent.setup();
     render(<SensitivePage />);
     await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
@@ -34,9 +34,9 @@ describe('AC4 J/K 在待处置标记之间跳转', () => {
     expect(activeRowId()).toBe(pendingIds[1]);
     await user.keyboard('k');
     expect(activeRowId()).toBe(pendingIds[0]);
-    // 到边界再 K 循环到末尾
+    // 已在首条再按 K：停在首条，不回到末条
     await user.keyboard('k');
-    expect(activeRowId()).toBe(pendingIds[pendingIds.length - 1]);
+    expect(activeRowId()).toBe(pendingIds[0]);
   });
 
   it('输入框聚焦时按 J 不跳转', async () => {
@@ -64,5 +64,40 @@ describe('AC4 J/K 在待处置标记之间跳转', () => {
     // 卸载后 DOM 清空，keydown 不应报错
     await user.keyboard('j');
     expect(document.querySelector('.mark-item--active')).toBeNull();
+  });
+
+  it('在末条按 J 仍停在末条（不回绕到首条）', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    const pendingIds = screen
+      .getAllByTestId('mark-item')
+      .filter((el) => el.getAttribute('data-mark-status') === 'pending')
+      .map((el) => el.getAttribute('data-mark-id'));
+    for (let i = 0; i < pendingIds.length; i += 1) await user.keyboard('j');
+    const lastId = pendingIds[pendingIds.length - 1];
+    expect(activeRowId()).toBe(lastId);
+    const before = activeRowId();
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(before);
+    expect(activeRowId()).toBe(lastId);
+    expect(activeRowId()).not.toBe(pendingIds[0]);
+  });
+
+  it('在首条按 K 仍停在首条（不回绕到末条）', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    const pendingIds = screen
+      .getAllByTestId('mark-item')
+      .filter((el) => el.getAttribute('data-mark-status') === 'pending')
+      .map((el) => el.getAttribute('data-mark-id'));
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(pendingIds[0]);
+    await user.keyboard('k');
+    expect(activeRowId()).toBe(pendingIds[0]);
+    await user.keyboard('k');
+    expect(activeRowId()).toBe(pendingIds[0]);
+    expect(activeRowId()).not.toBe(pendingIds[pendingIds.length - 1]);
   });
 });

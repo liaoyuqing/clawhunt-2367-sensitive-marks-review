@@ -188,9 +188,25 @@ async function ready(page) {
       seq.push({ label, active: cur, t: Date.now() - t0 });
     };
     await capture('start');
-    for (let i = 1; i <= 3; i++) { await page.keyboard.press('j'); await sleep(800); await capture('j' + i); }
+    // 1) 先选首条，再连按 K 两次：仍停在首条（不回绕）
+    await page.keyboard.press('j');
+    await sleep(800);
+    await capture('j1');
     for (let i = 1; i <= 2; i++) { await page.keyboard.press('k'); await sleep(800); await capture('k' + i); }
-    await sleep(1000);
+    // 2) 连续按 J 走到末条
+    const pendingCount = await page.evaluate(
+      () => document.querySelectorAll('[data-testid="mark-item"][data-mark-status="pending"]').length
+    );
+    for (let i = 2; i <= pendingCount; i++) {
+      await page.keyboard.press('j');
+      await sleep(i === 2 ? 800 : 250);
+      await capture('j' + i);
+    }
+    // 3) 末条再按 J：停在末条（不回绕到首条）
+    await page.keyboard.press('j');
+    await sleep(600);
+    await capture('j-end');
+    await sleep(600);
     report.ac4_video = { sequence: seq, durationMs: Date.now() - t0 };
     const video = page.video();
     await ctx.close();

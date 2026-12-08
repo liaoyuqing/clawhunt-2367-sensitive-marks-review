@@ -1,15 +1,15 @@
 # 单元测试真实输出（npx vitest run --reporter=dot，在仓库根目录执行）
-# 说明：本日志由 PowerShell UTF-16 重定向写成，已按 UTF-8 重新编码；首行 RUN 中的工作目录按仓库相对形式记为 <repo-root>，不含本机绝对路径。
+# 说明：工作目录按仓库相对形式记为 <repo-root>，不含本机绝对路径。
 
   RUN  v2.1.9 <repo-root>
 
   PASS docs/tests/ac1-highlight.test.tsx (3 tests)
-  PASS docs/tests/ac3-permission.test.tsx (6 tests)
   PASS docs/tests/ac2-disposition.test.tsx (2 tests)
-  PASS docs/tests/ac4-keyboard.test.tsx (3 tests)
+  PASS docs/tests/ac3-permission.test.tsx (6 tests)
+  PASS docs/tests/ac4-keyboard.test.tsx (5 tests)
 
  Test Files  4 passed (4)
-      Tests  14 passed (14)
-   Duration  42.75s
+      Tests  16 passed (16)
+   Duration  59.34s
 
 EXIT=0
