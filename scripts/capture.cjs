@@ -7,14 +7,14 @@ const path = require('node:path');
 
 function loadPlaywright() {
   try { return require('playwright'); } catch (_) {}
-  const cands = [process.env.PW_PATH, 'D:/ai/dsh/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright'].filter(Boolean);
-  for (const c of cands) { try { return require(c); } catch (_) {} }
-  throw new Error('未找到 playwright，可设置 PW_PATH 指向其安装目录');
+  const c = process.env.PW_PATH;
+  if (c) { try { return require(c); } catch (_) {} }
+  throw new Error('未找到 playwright，请用环境变量 PW_PATH 指向其安装目录，或在工程内安装 playwright');
 }
 
 const PW = loadPlaywright();
 const BASE = process.env.BASE_URL;
-if (!BASE) throw new Error('请用环境变量 BASE_URL 指定本地预览地址（例如 http://<回环地址>:5273）');
+if (!BASE) throw new Error('请用环境变量 BASE_URL 指定本地预览地址（本地预览服务地址，端口 5273）');
 const OUT = process.env.OUT_DIR || path.join(process.cwd(), 'evidence');
 const SHOTS = path.join(OUT, 'screenshots');
 const REC = path.join(OUT, 'recordings');

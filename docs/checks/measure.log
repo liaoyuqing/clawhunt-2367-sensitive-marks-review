@@ -1,19 +1,20 @@
 # 本单实测汇总（命令行现算，非手写估计）
-# 生成时间(UTC): 2026-12-08T02:31:34Z
+# 生成时间(UTC): 2026-12-08T03:05:24.707Z
 
 [环境]
 node v26.13.1
 npm 11.20.0
-os Microsoft Windows NT 10.0.26300.0
+os Windows_NT 10.0.26300
 
 [单元测试] 命令: npx vitest run --reporter=dot
   Test Files  4 passed (4)
   Tests  12 passed (12)
-  Duration  40.32s (transform 14.08s, setup 2.06s, collect 119.76s, tests 3.59s, environment 5.03s, prepare 964ms)
-  EXIT=0（后台作业回执: VITEST_EXIT=0）
+  Duration  83.08s (transform 20.22s, setup 3.53s, collect 277.24s, tests 4.10s, environment 5.10s, prepare 3.33s)
+  EXIT=0（原始输出见 docs/checks/vitest-output.log；首行 RUN 中的工程路径已按仓库相对形式记为 <repo-root>）
 
 [类型检查] 命令: npx tsc --noEmit
-  EXIT=0（后台作业回执: TSC_EXIT=0）
+  输出字节数=0（无输出）
+  EXIT=0
 
 [截图] 目录: evidence/screenshots/
   01-four-types-legend.png  803049 bytes
@@ -23,21 +24,22 @@ os Microsoft Windows NT 10.0.26300.0
   05-ready-banner.png  848693 bytes
   count=5
 
-[录屏] 命令: ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,avg_frame_rate
-  codec_name=vp9
-  width=1280
-  height=820
-  avg_frame_rate=25/1
-  duration=6.480000
-  size=2028827
-
 [构建] 命令: npx vite build
   dist/assets/index-Di8KeoTh.css  31095 bytes
   dist/assets/index-Dszhc-7B.js  249085 bytes
   EXIT=0
 
-[Playwright 取证] 命令: node scripts/capture.cjs（BASE_URL 指向本地预览服务）
+[录屏] 文件: evidence/recordings/jk-navigation.webm
+  容器时长(ffprobe duration)=6.480s；页面报告(capture-report.json ac4_video.durationMs)=6534ms（端到端墙钟，含页面加载与停顿）
+  两者均 < 20000ms；size=2028827 bytes；vp9 1280x820 25fps
+  序列: start=null@1427ms -> j1=mk-001@2252ms -> j2=mk-002@3076ms -> j3=mk-004@3890ms -> k1=mk-002@4707ms -> k2=mk-001@5523ms
+
+[Playwright 取证] 命令: node scripts/capture.cjs（BASE_URL 指向本地预览服务，PW_PATH 指向本地 Playwright）
   evidence/capture-report.json 记录四类高亮、筛选、禁用、角色对照、就绪横幅与 J/K 录屏序列
+  ac1: types=4 segments=17 colorCount=4 iconsOk=true legend=pii,commercial,brand,other
+  ac2: disabled=true error=true
+  ac3: staffHasOverride=false supervisorHasOverride=true
+  ac5: pendingText=待处置 0 条 banner=true
 
 [仓库]
   github.com/liaoyuqing/clawhunt-2367-sensitive-marks-review

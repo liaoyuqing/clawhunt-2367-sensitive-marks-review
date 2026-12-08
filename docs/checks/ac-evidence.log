@@ -1,5 +1,5 @@
 # AC 证据日志（与截图/录屏同值；由 Playwright 真实渲染与 vitest 实测生成）
-# 生成时间(UTC): 2026-12-08T02:32:14.566Z
+# 生成时间(UTC): 2026-12-08T02:56:12.507Z
 # 字段: AC | 状态项 | 期望值 | 实测值 | 证据文件
 
 ## AC1 四类标记不同底色与图标，图例完整（截图）
@@ -28,7 +28,7 @@ AC4 | 关键点 j3（约 3890ms） | J/J/J/K/K 逐次推进 | mk-004 | evidence/
 AC4 | 关键点 k1（约 4707ms） | J/J/J/K/K 逐次推进 | mk-002 | evidence/recordings/jk-navigation.webm
 AC4 | 关键点 k2（约 5523ms） | J/J/J/K/K 逐次推进 | mk-001 | evidence/recordings/jk-navigation.webm
 AC4 | J 第 3 次跳过已处置条目 | 只落在待处置条目 | j3=mk-004（mk-003 已保留被跳过） | evidence/recordings/jk-navigation.webm
-AC4 | 录屏时长 | <20000ms | 6534ms | evidence/recordings/jk-navigation.webm
+AC4 | 录屏时长（两种口径都列出：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 6.480s（ffprobe duration=6.480000）／页面报告 6534ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm
 AC4 | 录屏文件大小 | 文件存在 | 2028827 bytes | evidence/recordings/jk-navigation.webm
 AC4 | J/K 循环 / 输入框不响应 / unmount 失效 | 3 条单测通过 | ac4 三项通过 | docs/tests/ac4-keyboard.test.tsx
 

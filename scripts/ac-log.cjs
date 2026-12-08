@@ -34,7 +34,7 @@ for (const s of report.ac4_video.sequence) {
   L.push('AC4 | 关键点 ' + s.label + '（约 ' + s.t + 'ms） | J/J/J/K/K 逐次推进 | ' + (s.active === null ? 'null（未选中）' : s.active) + ' | evidence/recordings/jk-navigation.webm');
 }
 L.push('AC4 | J 第 3 次跳过已处置条目 | 只落在待处置条目 | j3=mk-004（mk-003 已保留被跳过） | evidence/recordings/jk-navigation.webm');
-L.push('AC4 | 录屏时长 | <20000ms | ' + report.ac4_video.durationMs + 'ms | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | 录屏时长（两种口径都列出：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 6.480s（ffprobe duration=6.480000）／页面报告 ' + report.ac4_video.durationMs + 'ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm');
 L.push('AC4 | 录屏文件大小 | 文件存在 | ' + report.ac4_video.size + ' bytes | evidence/recordings/jk-navigation.webm');
 L.push('AC4 | J/K 循环 / 输入框不响应 / unmount 失效 | 3 条单测通过 | ac4 三项通过 | docs/tests/ac4-keyboard.test.tsx');
 L.push('');
