@@ -1,20 +1,19 @@
 
  RUN  v2.1.9 <repo-root>
 
- ✓ docs/tests/ac1-highlight.test.tsx (3 tests) 491ms
-   ✓ AC1 四类底色与图标 + 图例 > 四类标记以不同底色和图标显示，图例完整 352ms
- ✓ docs/tests/ac3-permission.test.tsx (6 tests) 721ms
-   ✓ AC3 非主管看不到 need_license 改为保留的按钮 > 页面以普通员工令牌渲染时，任何标记都不出现 override 按钮 575ms
- ✓ docs/tests/ac2-disposition.test.tsx (2 tests) 1218ms
-   ✓ AC2 保留说明 ≥5 字校验 > 未填写说明时提交按钮禁用，填 4 字仍禁用，填 5 字可点 748ms
-   ✓ AC2 保留说明 ≥5 字校验 > 填 5 字提交后该条状态更新为保留 468ms
- ✓ docs/tests/ac4-keyboard.test.tsx (7 tests) 2298ms
-   ✓ AC4 J/K 在待处置标记之间跳转 > J 依次跳到待处置标记，K 反向，到首尾即停住不循环 603ms
-   ✓ AC4 J/K 在待处置标记之间跳转 > 输入框聚焦时按 J 不跳转 365ms
-   ✓ AC4 J/K 在待处置标记之间跳转 > 在末条按 J 仍停在末条（不回绕到首条） 780ms
+ ✓ docs/tests/ac1-highlight.test.tsx (3 tests) 383ms
+ ✓ docs/tests/ac3-permission.test.tsx (6 tests) 611ms
+   ✓ AC3 非主管看不到 need_license 改为保留的按钮 > 页面以普通员工令牌渲染时，任何标记都不出现 override 按钮 502ms
+ ✓ docs/tests/ac2-disposition.test.tsx (2 tests) 1062ms
+   ✓ AC2 保留说明 ≥5 字校验 > 未填写说明时提交按钮禁用，填 4 字仍禁用，填 5 字可点 603ms
+   ✓ AC2 保留说明 ≥5 字校验 > 填 5 字提交后该条状态更新为保留 457ms
+ ✓ docs/tests/ac4-keyboard.test.tsx (8 tests) 2248ms
+   ✓ AC4 J/K 在待处置标记之间跳转 > J 依次跳到待处置标记，K 反向，到首尾即停住不循环 541ms
+   ✓ AC4 J/K 在待处置标记之间跳转 > 输入框聚焦时按 J 不跳转 367ms
+   ✓ AC4 J/K 在待处置标记之间跳转 > 在末条按 J 仍停在末条（不回绕到首条） 528ms
 
  Test Files  4 passed (4)
-      Tests  18 passed (18)
-   Start at  15:02:35
-   Duration  36.77s (transform 12.92s, setup 2.24s, collect 111.06s, tests 4.73s, environment 5.17s, prepare 873ms)
+      Tests  19 passed (19)
+   Start at  15:31:25
+   Duration  32.94s (transform 11.58s, setup 1.96s, collect 99.12s, tests 4.30s, environment 4.44s, prepare 738ms)
 

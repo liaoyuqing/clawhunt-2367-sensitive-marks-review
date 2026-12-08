@@ -122,4 +122,23 @@ describe('AC4 J/K 在待处置标记之间跳转', () => {
     await user.keyboard('j');
     expect(activeRowId()).toBe(pendingIds[0]);
   });
+
+  it('J/K 按全部待处置项推进：mk-003 已处置故 002 之后是 004', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    // 全量列表里 mk-002 与 mk-004 之间夹着已处置的 mk-003，却被跳过。
+    await user.keyboard('j');
+    expect(activeRowId()).toBe('mk-001');
+    await user.keyboard('j');
+    expect(activeRowId()).toBe('mk-002');
+    await user.keyboard('j');
+    expect(activeRowId()).toBe('mk-004');
+    await user.keyboard('j');
+    expect(activeRowId()).toBe('mk-005');
+    await user.keyboard('k');
+    expect(activeRowId()).toBe('mk-004');
+    await user.keyboard('k');
+    expect(activeRowId()).toBe('mk-002');
+  });
 });

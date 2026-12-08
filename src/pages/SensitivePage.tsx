@@ -136,9 +136,24 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
   const navIdRef = useRef<string | null>(null);
   navIdRef.current = navId;
 
+  // J/K 序列 =「全部 pending 项」按类型优先级 + 起点排序（与 Tab 筛选无关），
+  // 顺序见 docs/checks/nav-sequence.md；mk-003/006/011/012 已处置，不进序列。
+  const navStatuses = useMemo(
+    () =>
+      marks
+        .map((m) => ({ id: m.id, status: m.status }))
+        .sort((a, b) => {
+          const ma = marks.find((x) => x.id === a.id)!;
+          const mb = marks.find((x) => x.id === b.id)!;
+          const pr = TYPE_PRIORITY[ma.type] - TYPE_PRIORITY[mb.type];
+          return pr !== 0 ? pr : ma.start - mb.start;
+        }),
+    [marks]
+  );
+
   useMarkNavigation(
     {
-      statuses: filtered.map((m) => ({ id: m.id, status: m.status })),
+      statuses: navStatuses,
       onSelect: selectMark,
       getCurrentId: () => navIdRef.current
     },
