@@ -1,5 +1,5 @@
 # AC 证据日志（与截图/录屏同值；由 Playwright 真实渲染与 vitest 实测生成）
-# 生成时间(UTC): 2026-12-08T07:55:07.286Z
+# 生成时间(UTC): 2026-12-08T08:23:16.353Z
 # 字段: AC | 状态项 | 期望值 | 实测值 | 证据文件
 
 ## AC1 四类标记不同底色与图标，图例完整（截图）
@@ -24,27 +24,27 @@ AC3 | 未知令牌调用服务 | 401 UNAUTHENTICATED | 单测通过（resolveSes
 AC3 | 入参伪造 role/isSupervisor 字段 | 仍按令牌判定 403 | 单测通过 | docs/tests/ac3-permission.test.tsx
 
 ## AC4 J/K 在待处置标记之间跳转（录屏）
-AC4 | 关键点 start（约 1411ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | null（未选中） | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j1（约 2240ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-001 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 k1（约 3050ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-001 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 k2（约 3857ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-001 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j2（约 4680ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-002 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j3（约 4943ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-004 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j4（约 5206ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-005 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j5（约 5466ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-007 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j6（约 5732ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-008 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j7（约 5993ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-009 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j8（约 6268ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-010 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j9（约 6537ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-016 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j10（约 6812ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-013 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j11（约 7078ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-014 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j12（约 7346ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-015 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j-end（约 7963ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | mk-015 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 start（约 1473ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | null（未选中） | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j1（约 2290ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 k1（约 3106ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 k2（约 3921ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j2（约 4741ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-002 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j3（约 5004ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-004 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j4（约 5268ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-005 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j5（约 5530ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-007 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j6（约 5793ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-008 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j7（约 6058ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-009 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j8（约 6335ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-010 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j9（约 6598ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-016 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j10（约 6859ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-013 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j11（约 7123ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-014 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j12（约 7388ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-015 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j-end（约 8005ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | mk-015 | evidence/recordings/jk-navigation.webm
 AC4 | 连续按 J 时跳过已处置条目 | 只落在待处置条目 | 序列中各 j 关键点均为 pending 条目，已处置条目未被选中 | evidence/recordings/jk-navigation.webm
 AC4 | 首条再按 K | 停在首条，不回绕到末条 | k1、k2 关键点均为首条待处置条目 | evidence/recordings/jk-navigation.webm
 AC4 | 末条再按 J | 停在末条，不回绕到首条 | j-end 关键点与末条待处置条目同 id | evidence/recordings/jk-navigation.webm
-AC4 | 录屏时长（两种口径：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 8.520000s（ffprobe 现测）／页面报告 8576ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm
-AC4 | 录屏文件大小 | 文件存在 | 2204123 bytes | evidence/recordings/jk-navigation.webm
+AC4 | 录屏时长（两种口径：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 8.560000s（ffprobe 现测）／页面报告 8613ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm
+AC4 | 录屏文件大小 | 文件存在 | 2228014 bytes | evidence/recordings/jk-navigation.webm
 AC4 | 初始未选中 K 不动 / 初始 J 落首条 / 边界不回绕 / 输入框不响应 / unmount 失效 / 全量待处置序列跳过已处置 | 6 项各有用例 | ac4 八项用例通过（含上列 6 项） | docs/tests/ac4-keyboard.test.tsx:15,42,57,69,87,103,112,126
 
 ## 附加 筛选与就绪横幅

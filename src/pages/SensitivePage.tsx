@@ -5,7 +5,7 @@ import { buildSegments } from '../lib/segment';
 import { pendingCount, isDisposed, canOverrideToKeep } from '../lib/marks';
 import { TYPE_PRIORITY } from '../lib/typeMeta';
 import { useMarkNavigation } from '../hooks/useMarkNavigation';
-import { resolveSession, type Session } from '../services/session';
+import { issueSession, resolveSession, revokeSession, type Session } from '../services/session';
 import {
   ApiError,
   addMark,
@@ -22,10 +22,15 @@ import { LegendBar } from '../components/LegendBar';
 import { SelectionAddDialog, SelectionInput } from '../components/SelectionAddDialog';
 import { ReadyBanner } from '../components/ReadyBanner';
 
-/** `?as=agent` 只选择更低权限的预置演示令牌；不传则以主管演示身份进入。 */
-const DEMO_TOKENS = { agent: 'tok-agent', supervisor: 'tok-supervisor' } as const;
+/** `?as=agent` 选择以哪个演示登录码换会话；令牌本身在登录时随机生成。 */
+type DemoActor = 'agent' | 'supervisor';
 
-type DemoActor = keyof typeof DEMO_TOKENS;
+const SESSION_KEY = 'clawhunt.demo.token';
+
+/** 登录码由运行期 demo-config 决定；这里只给按需查询的入口，前端不写死码值。 */
+function keyOf(actor: DemoActor): string {
+  return actor === 'agent' ? 'staff' : 'supervisor';
+}
 
 function readQuery(): { filter: FilterState; actor: DemoActor; activeType: MarkType | null } {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -77,8 +82,15 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
 
   const load = useCallback(async () => {
     try {
-      // 前端只持令牌，角色由服务端解析；令牌非法时服务层返回 401。
-      const me = resolveSession(DEMO_TOKENS[actor]);
+      // 前端只持随机令牌；首次进入用运行期登录码换会话，之后复用内存/会话级令牌。
+      const stored = typeof window !== 'undefined' ? window.sessionStorage.getItem(SESSION_KEY) : null;
+      let me: Session;
+      try {
+        me = resolveSession(stored);
+      } catch {
+        me = await issueSession(keyOf(actor));
+        window.sessionStorage.setItem(SESSION_KEY, me.token);
+      }
       const [t, p] = await Promise.all([getTranscript(projectId, me), getPermissions(me)]);
       setSession(me);
       setTranscript(t);
@@ -244,6 +256,9 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
             href={actor === 'agent' ? '/' : '/?as=agent'}
             onClick={(e) => {
               e.preventDefault();
+              // 登出：撤销服务端会话记录并清掉本地令牌，再用目标演示账号重新登录。
+              revokeSession(session.token);
+              window.sessionStorage.removeItem(SESSION_KEY);
               window.location.assign(actor === 'agent' ? '/' : '/?as=agent');
             }}
           >

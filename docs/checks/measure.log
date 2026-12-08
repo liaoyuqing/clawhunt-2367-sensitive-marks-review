@@ -1,5 +1,5 @@
 # 本单实测汇总（命令行现算，非手写估计）
-# 生成时间(UTC): 2026-12-08T07:55:10.390Z
+# 生成时间(UTC): 2026-12-08T08:23:15.134Z
 
 [环境]
 node v26.13.1
@@ -8,8 +8,8 @@ os Windows_NT 10.0.26300
 
 [单元测试] 命令: npx vitest run --reporter=dot
   Test Files  4 passed (4)
-  Tests  19 passed (19)
-  Duration  32.94s (transform 11.58s, setup 1.96s, collect 99.12s, tests 4.30s, environment 4.44s, prepare 738ms)
+  Tests  21 passed (21)
+  Duration  30.83s (transform 10.32s, setup 2.50s, collect 88.42s, tests 4.48s, environment 6.48s, prepare 876ms)
   EXIT=0（原始输出见 docs/checks/vitest-output.log；首行 RUN 中的工程路径已按仓库相对形式记为 <repo-root>）
 
 [类型检查] 命令: npx tsc --noEmit
@@ -19,20 +19,20 @@ os Windows_NT 10.0.26300
 [截图] 目录: evidence/screenshots/
   01-four-types-legend.png  809252 bytes
   02-filtered-list.png  475782 bytes
-  03-keep-note-disabled.png  853537 bytes
+  03-keep-note-disabled.png  853562 bytes
   04-role-compare.png  128018 bytes
   05-ready-banner.png  854831 bytes
   count=5
 
 [构建] 命令: npx vite build
-  dist/assets/index-BZgKrVMT.js  250449 bytes
+  dist/assets/index-BVZVYHhi.js  250981 bytes
   dist/assets/index-Bxa7OLz6.css  31177 bytes
   EXIT=0
 
 [录屏] 文件: evidence/recordings/jk-navigation.webm
-  容器时长(ffprobe 现测 duration)=8.520000s；页面报告(capture-report.json ac4_video.durationMs)=8576ms（端到端墙钟，含页面加载与停顿）
-  两者均 < 20000ms；size=2204123 bytes；vp9 1280x820 25fps
-  序列: start=null@1411ms -> j1=mk-001@2240ms -> k1=mk-001@3050ms -> k2=mk-001@3857ms -> j2=mk-002@4680ms -> j3=mk-004@4943ms -> j4=mk-005@5206ms -> j5=mk-007@5466ms -> j6=mk-008@5732ms -> j7=mk-009@5993ms -> j8=mk-010@6268ms -> j9=mk-016@6537ms -> j10=mk-013@6812ms -> j11=mk-014@7078ms -> j12=mk-015@7346ms -> j-end=mk-015@7963ms
+  容器时长(ffprobe 现测 duration)=8.560000s；页面报告(capture-report.json ac4_video.durationMs)=8613ms（端到端墙钟，含页面加载与停顿）
+  两者均 < 20000ms；size=2228014 bytes；vp9 1280x820 25fps
+  序列: start=null@1473ms -> j1=mk-001@2290ms -> k1=mk-001@3106ms -> k2=mk-001@3921ms -> j2=mk-002@4741ms -> j3=mk-004@5004ms -> j4=mk-005@5268ms -> j5=mk-007@5530ms -> j6=mk-008@5793ms -> j7=mk-009@6058ms -> j8=mk-010@6335ms -> j9=mk-016@6598ms -> j10=mk-013@6859ms -> j11=mk-014@7123ms -> j12=mk-015@7388ms -> j-end=mk-015@8005ms
 
 [Playwright 取证] 命令: node scripts/capture.cjs（BASE_URL 指向本地预览服务，PW_PATH 指向本地 Playwright）
   evidence/capture-report.json 记录四类高亮、筛选、禁用、角色对照、就绪横幅与 J/K 录屏序列

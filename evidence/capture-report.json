@@ -56,86 +56,86 @@
       {
         "label": "start",
         "active": null,
-        "t": 1411
+        "t": 1473
       },
       {
         "label": "j1",
         "active": "mk-001",
-        "t": 2240
+        "t": 2290
       },
       {
         "label": "k1",
         "active": "mk-001",
-        "t": 3050
+        "t": 3106
       },
       {
         "label": "k2",
         "active": "mk-001",
-        "t": 3857
+        "t": 3921
       },
       {
         "label": "j2",
         "active": "mk-002",
-        "t": 4680
+        "t": 4741
       },
       {
         "label": "j3",
         "active": "mk-004",
-        "t": 4943
+        "t": 5004
       },
       {
         "label": "j4",
         "active": "mk-005",
-        "t": 5206
+        "t": 5268
       },
       {
         "label": "j5",
         "active": "mk-007",
-        "t": 5466
+        "t": 5530
       },
       {
         "label": "j6",
         "active": "mk-008",
-        "t": 5732
+        "t": 5793
       },
       {
         "label": "j7",
         "active": "mk-009",
-        "t": 5993
+        "t": 6058
       },
       {
         "label": "j8",
         "active": "mk-010",
-        "t": 6268
+        "t": 6335
       },
       {
         "label": "j9",
         "active": "mk-016",
-        "t": 6537
+        "t": 6598
       },
       {
         "label": "j10",
         "active": "mk-013",
-        "t": 6812
+        "t": 6859
       },
       {
         "label": "j11",
         "active": "mk-014",
-        "t": 7078
+        "t": 7123
       },
       {
         "label": "j12",
         "active": "mk-015",
-        "t": 7346
+        "t": 7388
       },
       {
         "label": "j-end",
         "active": "mk-015",
-        "t": 7963
+        "t": 8005
       }
     ],
-    "durationMs": 8576,
+    "durationMs": 8613,
     "file": "evidence/recordings/jk-navigation.webm",
-    "size": 2204123
+    "size": 2228014
   }
 }

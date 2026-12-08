@@ -34,7 +34,7 @@ L.push('AC3 | 入参伪造 role/isSupervisor 字段 | 仍按令牌判定 403 | �
 L.push('');
 L.push('## AC4 J/K 在待处置标记之间跳转（录屏）');
 for (const s of report.ac4_video.sequence) {
-  L.push('AC4 | 关键点 ' + s.label + '（约 ' + s.t + 'ms） | 首条按 K 两次停住、J 走到末条、末条按 J 停住 | ' + (s.active === null ? 'null（未选中）' : s.active) + ' | evidence/recordings/jk-navigation.webm');
+  L.push('AC4 | 关键点 ' + s.label + '（约 ' + s.t + 'ms） | 只经过 status=pending 的标记；首条按 K 停住、末条按 J 停住 | ' + (s.active === null ? 'null（未选中）' : s.active) + ' | evidence/recordings/jk-navigation.webm');
 }
 L.push('AC4 | 连续按 J 时跳过已处置条目 | 只落在待处置条目 | 序列中各 j 关键点均为 pending 条目，已处置条目未被选中 | evidence/recordings/jk-navigation.webm');
 L.push('AC4 | 首条再按 K | 停在首条，不回绕到末条 | k1、k2 关键点均为首条待处置条目 | evidence/recordings/jk-navigation.webm');

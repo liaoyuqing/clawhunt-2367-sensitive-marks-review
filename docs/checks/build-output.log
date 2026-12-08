@@ -5,5 +5,5 @@ rendering chunks...
 computing gzip size...
 dist/index.html                   0.40 kB │ gzip:  0.33 kB
 dist/assets/index-Bxa7OLz6.css   31.18 kB │ gzip:  6.10 kB
-dist/assets/index-BZgKrVMT.js   246.01 kB │ gzip: 81.61 kB
-✓ built in 34.50s
+dist/assets/index-BVZVYHhi.js   246.54 kB │ gzip: 81.85 kB
+✓ built in 31.26s

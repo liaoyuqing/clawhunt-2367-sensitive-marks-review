@@ -18,7 +18,7 @@
 - 本地开发：`npm run dev`（Vite 开发服务器，端口 5273，仅本机回环）。
 - 生产构建：`npm run build`，产物输出到 `dist/`。
 - 类型检查：`npm run typecheck`，期望输出为空并按退出码 0 结束。
-- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 18 passed`。
+- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 21 passed`。
 - 预览构建产物：`npm run preview`（端口 5273）。
 
 ## 目录结构
@@ -34,7 +34,7 @@ src/
   components/SelectionAddDialog    全文选词新增标记
   components/ReadyBanner           全部处置后的发布就绪横幅
   components/TypeIcon              四类专属图标
-  services/session.ts              服务端令牌表与 resolveSession（401 来源）
+  services/session.ts              运行期签发随机令牌的内存会话表（401 来源）
   services/ipSensitive.ts          接口桩（内存 mock 后端，契约见下；每次调用先校验令牌）
   lib/segment.ts                   区间求交切片纯函数
   lib/marks.ts                     状态机与可用操作判定
@@ -48,6 +48,7 @@ evidence/recordings/               J/K 录屏（external Playwright 录制）
 scripts/capture.cjs                Playwright 取证脚本（截图 + 录屏）
 scripts/ac-log.cjs                 由 capture-report.json 生成 docs/checks/ac-evidence.log
 scripts/measure-log.cjs            由测试/构建产物与 capture-report.json 生成 docs/checks/measure.log
+scripts/regen-checks.cjs           一键重跑 tsc/build 并重生成上述日志与 ac-evidence.log
 ```
 
 ## 接口契约（mock 同此实现）
@@ -94,12 +95,14 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 
 ## 会话与演示账号（安全模型）
 
-- 角色只存在于服务端令牌表 `src/services/session.ts` 的 `MOCK_TOKENS`：`tok-supervisor`（周敏·主管）、`tok-agent`（李哲·普通员工）。
-- 页面顶部没有账号下拉，只有只读徽标 `session-badge`（`当前登录：周敏（主管）`）与文本链接「切换演示账号」，后者只改 URL `?as=agent` 选中**更低权限**的预置令牌，无法构造主管令牌。
+- 仓库内**不含任何固定令牌或口令明文**：`src/services/session.ts` 在登录时用 `crypto.randomUUID()` 现场签发令牌，只存在进程内存的 `Map` 里，进程重启即失效；登出调用 `revokeSession` 从表中删除。
+- 演示账号（用户名 / 是否主管）来自运行期配置 `public/demo-config.json`；仓库同时提交了同结构的 `public/demo-config.example.json`，其中 `code` 字段为**演示值**，正式部署改由环境注入，不入库。
+- 角色只存在于服务端会话表：客户端只持有一个不透明令牌，无法声明自己的角色。页面顶部没有账号下拉，只有只读徽标 `session-badge`（`当前登录：周敏（主管）`）与文本链接「切换演示账号」。
+- 「切换演示账号」先 `revokeSession` 当前令牌，再以另一个演示账号重新登录，指向的是**更低权限**账号；构造 URL 也拿不到主管身份——令牌不是前端能拼出来的。
 - 前端不保存 `isSupervisor` 布尔量：按钮可见性来自 `getPermissions(session)` 返回值，越权拦截来自服务层 `updateMark`（401/403）。
 - 服务层每次写调用重新走 令牌 → 角色 → 状态机；请求体里伪造的 `role` / `isSupervisor` 字段被忽略。
-- 非主管令牌下 `override-to-keep` 节点不渲染（不是置灰）；即使绕过 UI 直调服务层仍返回 403。
-- 演示环境使用内存令牌表，生产替换为真实会话服务，接口语义不变。
+- 非主管会话下 `override-to-keep` 节点不渲染（不是置灰）；即使绕过 UI 直调服务层仍返回 403。
+- 演示环境使用内存会话表，生产替换为真实会话服务，接口语义不变。
 
 ## 快捷键
 
@@ -111,7 +114,7 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 ## 证据与复跑
 
 - 截图：`evidence/screenshots/`（01 四类高亮含图例与只读会话徽标、02 筛选后列表、03 保留说明不足按钮禁用、04 低权限令牌与主管令牌对照、05 全部处置后就绪横幅）。
-- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长以容器计 8.52 秒（`ffprobe` 现测）、以页面报告计 8.61 秒（`capture-report.json` 的 `ac4_video.durationMs`，8.614s），先按 K 两次（停住不动）再连按 J 至末条、末条再按 J 停住，可见高亮在待处置条目间移动并跳过已处置条目。
+- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长以容器计 8.56 秒（`ffprobe` 现测 `duration=8.560000`）、以页面报告计 8.613 秒（`capture-report.json` 的 `ac4_video.durationMs=8613`，含页面加载与停顿的墙钟时间），先按 K 两次（停住不动）再连按 J 至末条、末条再按 J 停住，可见高亮在待处置条目间移动并跳过已处置条目。
 - 机器可读日志：`docs/checks/ac-evidence.log`（AC / 状态项 / 期望值 / 实测值 / 证据文件）；`docs/checks/vitest-output.log`（真实测试输出）；`docs/checks/measure.log`（测试数、退出码、构建产物、文件大小、录屏时长的命令行现算结果）。
 - 重新取证：先 `npm run build` 并启动 `npm run preview`，再用环境变量 `BASE_URL` 指定预览地址、`PW_PATH` 指向本地 Playwright 安装目录，运行 `node scripts/capture.cjs`；随后依次运行 `node scripts/ac-log.cjs` 与 `node scripts/measure-log.cjs` 重新生成同值文本日志。脚本不内置任何主机地址，未设 `BASE_URL` 时直接报错退出。
 - 日志里的路径一律写仓库相对形式（`vitest-output.log` 首行记为 `RUN v2.1.9 <repo-root>`），不含本机绝对路径。

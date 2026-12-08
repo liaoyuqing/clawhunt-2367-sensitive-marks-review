@@ -1,0 +1,19 @@
+{
+  "accounts": [
+    {
+      "actor": "supervisor",
+      "userId": "u-9001",
+      "name": "周敏",
+      "isSupervisor": true,
+      "code": "DEMO-SUP-2026"
+    },
+    {
+      "actor": "staff",
+      "userId": "u-0021",
+      "name": "李哲",
+      "isSupervisor": false,
+      "code": "DEMO-STAFF-2026"
+    }
+  ],
+  "note": "演示账号登录码（演示值），由运行期配置注入；正式部署请替换为真实身份源。"
+}
