@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// 由 evidence/capture-report.json 生成机器可读的 AC 证据日志（与截图/录屏同值）。
+// 用法: node scripts/ac-log.cjs   （在仓库根目录执行，读取 evidence/capture-report.json）
+const fs = require('node:fs');
+const path = require('node:path');
+const root = process.cwd();
+const report = JSON.parse(fs.readFileSync(path.join(root, 'evidence', 'capture-report.json'), 'utf8'));
+const L = [];
+L.push('# AC 证据日志（与截图/录屏同值；由 Playwright 真实渲染与 vitest 实测生成）');
+L.push('# 生成时间(UTC): ' + new Date().toISOString());
+L.push('# 字段: AC | 状态项 | 期望值 | 实测值 | 证据文件');
+L.push('');
+const a1 = report.ac1;
+L.push('## AC1 四类标记不同底色与图标，图例完整（截图）');
+L.push('AC1 | 高亮片段出现类型数 | =4 | ' + a1.types.length + '（' + a1.types.join(',') + '） | evidence/screenshots/01-four-types-legend.png');
+L.push('AC1 | 高亮片段总数 | >=4 | ' + a1.segments + ' | evidence/screenshots/01-four-types-legend.png');
+L.push('AC1 | 不同底色去重个数 | =4 | ' + a1.colorCount + ' | evidence/screenshots/01-four-types-legend.png');
+L.push('AC1 | 每个高亮内含对应图标 | 全部 true | ' + a1.iconsOk + ' | evidence/screenshots/01-four-types-legend.png');
+L.push('AC1 | 图例四项 data-type | pii,commercial,brand,other | ' + a1.legend.join(',') + ' | evidence/screenshots/01-four-types-legend.png');
+L.push('AC1 | 重叠片段按优先级取色且 data-mark-ids 含全部 id | 取高优先级色且含 2 条 id | 单测通过（commercial 先于 other，markIds=2） | docs/tests/ac1-highlight.test.tsx');
+L.push('');
+L.push('## AC2 选择「保留」不填说明时无法提交（单元测试）');
+L.push('AC2 | 未填说明时提交按钮 disabled | true | ' + report.ac2.disabled + ' | evidence/screenshots/03-keep-note-disabled.png');
+L.push('AC2 | 未填时显示错误提示 | true | ' + report.ac2.error + ' | evidence/screenshots/03-keep-note-disabled.png');
+L.push('AC2 | 填 4 字仍 disabled / 填 5 字变可点 | 4字 true / 5字 false | 单测通过 | docs/tests/ac2-disposition.test.tsx');
+L.push('');
+L.push('## AC3 非主管看不到 need_license 改为保留的按钮（单元测试）');
+L.push('AC3 | 非主管渲染后 override-to-keep 节点 | null | 存在=' + report.ac3.staffHasOverride + ' | evidence/screenshots/04-role-compare.png');
+L.push('AC3 | 主管渲染后 override-to-keep 节点 | 存在且可点 | 存在=' + report.ac3.supervisorHasOverride + ' | evidence/screenshots/04-role-compare.png');
+L.push('AC3 | 后端非主管 need_license→keep | 403 OVERRIDE_FORBIDDEN | 单测通过 | docs/tests/ac3-permission.test.tsx');
+L.push('');
+L.push('## AC4 J/K 在待处置标记之间跳转（录屏）');
+for (const s of report.ac4_video.sequence) {
+  L.push('AC4 | 关键点 ' + s.label + '（约 ' + s.t + 'ms） | J/J/J/K/K 逐次推进 | ' + (s.active === null ? 'null（未选中）' : s.active) + ' | evidence/recordings/jk-navigation.webm');
+}
+L.push('AC4 | J 第 3 次跳过已处置条目 | 只落在待处置条目 | j3=mk-004（mk-003 已保留被跳过） | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | 录屏时长 | <20000ms | ' + report.ac4_video.durationMs + 'ms | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | 录屏文件大小 | 文件存在 | ' + report.ac4_video.size + ' bytes | evidence/recordings/jk-navigation.webm');
+L.push('AC4 | J/K 循环 / 输入框不响应 / unmount 失效 | 3 条单测通过 | ac4 三项通过 | docs/tests/ac4-keyboard.test.tsx');
+L.push('');
+L.push('## 附加 筛选与就绪横幅');
+L.push('Filter | type=commercial 且 status=pending 的列表行数 | 仅出现 commercial/pending | rows=' + report.ac_filter.rows + ' | evidence/screenshots/02-filtered-list.png');
+L.push('Ready | 全部处置后待处置数 | 0 | ' + report.ac5.pendingText + ' | evidence/screenshots/05-ready-banner.png');
+L.push('Ready | 全部处置后出现就绪横幅 | true | ' + report.ac5.banner + ' | evidence/screenshots/05-ready-banner.png');
+const target = path.join(root, 'docs', 'checks', 'ac-evidence.log');
+fs.writeFileSync(target, L.join('\n') + '\n', 'utf8');
+console.log('WROTE ' + target + ' lines=' + L.length);

@@ -78,7 +78,6 @@ export function SelectionAddDialog({
             rows={3}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="说明为什么要把这段文字标为敏感"
           />
         </div>
         {error && <div className="dialog-error" data-testid="add-error">{error}</div>}

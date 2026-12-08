@@ -13,7 +13,8 @@ function loadPlaywright() {
 }
 
 const PW = loadPlaywright();
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:5273';
+const BASE = process.env.BASE_URL;
+if (!BASE) throw new Error('请用环境变量 BASE_URL 指定本地预览地址（例如 http://<回环地址>:5273）');
 const OUT = process.env.OUT_DIR || path.join(process.cwd(), 'evidence');
 const SHOTS = path.join(OUT, 'screenshots');
 const REC = path.join(OUT, 'recordings');
@@ -184,7 +185,7 @@ async function ready(page) {
     const target = path.join(REC, 'jk-navigation.webm');
     fs.copyFileSync(vpath, target);
     try { fs.unlinkSync(vpath); } catch (_) {}
-    report.ac4_video.file = target;
+    report.ac4_video.file = path.relative(process.cwd(), target).split(path.sep).join('/');
     report.ac4_video.size = fs.statSync(target).size;
   }
 

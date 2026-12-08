@@ -50,36 +50,36 @@
       {
         "label": "start",
         "active": null,
-        "t": 1526
+        "t": 1427
       },
       {
         "label": "j1",
         "active": "mk-001",
-        "t": 2384
+        "t": 2252
       },
       {
         "label": "j2",
         "active": "mk-002",
-        "t": 3213
+        "t": 3076
       },
       {
         "label": "j3",
         "active": "mk-004",
-        "t": 4039
+        "t": 3890
       },
       {
         "label": "k1",
         "active": "mk-002",
-        "t": 4864
+        "t": 4707
       },
       {
         "label": "k2",
         "active": "mk-001",
-        "t": 5678
+        "t": 5523
       }
     ],
-    "durationMs": 6680,
-    "file": "E:\\AI接单\\Clawhunt-4\\delivery\\work\\2367\\evidence\\recordings\\jk-navigation.webm",
-    "size": 2086436
+    "durationMs": 6534,
+    "file": "evidence/recordings/jk-navigation.webm",
+    "size": 2028827
   }
 }

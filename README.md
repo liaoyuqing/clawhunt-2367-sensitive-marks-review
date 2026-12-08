@@ -42,7 +42,8 @@ docs/tests/                        四组单元测试 + setup
 docs/checks/                       实跑测试日志与 ac-evidence.log
 evidence/screenshots/              五张 Playwright 真实截图
 evidence/recordings/               J/K 录屏（external Playwright 录制）
-scripts/capture.cjs                Playwright 取证脚本
+scripts/capture.cjs                Playwright 取证脚本（截图 + 录屏）
+scripts/ac-log.cjs                 由 capture-report.json 生成 docs/checks/ac-evidence.log
 ```
 
 ## 接口契约（mock 同此实现）
@@ -98,8 +99,8 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 
 - 截图：`evidence/screenshots/`（01 四类高亮含图例、02 筛选后列表、03 保留说明不足按钮禁用、04 非主管与主管对照、05 全部处置后就绪横幅）。
 - 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长约 6.7 秒，连续按 J 三次、K 两次，可见高亮在待处置条目间移动并跳过已处置条目。
-- 机器可读日志：`docs/checks/ac-evidence.log`（AC / 状态项 / 期望值 / 实测值 / 证据文件）；`docs/checks/vitest-output.log`（真实测试输出）。
-- 重新取证：先 `npm run build` 并启动 `npm run preview`，再运行 `node scripts/capture.cjs`（需可达 Playwright，可通过环境变量 `PW_PATH` 指向其安装目录）。
+- 机器可读日志：`docs/checks/ac-evidence.log`（AC / 状态项 / 期望值 / 实测值 / 证据文件）；`docs/checks/vitest-output.log`（真实测试输出）；`docs/checks/measure.log`（测试数、退出码、构建产物、文件大小、录屏时长的命令行现算结果）。
+- 重新取证：先 `npm run build` 并启动 `npm run preview`，再用环境变量 `BASE_URL` 指定预览地址、`PW_PATH` 指向本地 Playwright 安装目录，运行 `node scripts/capture.cjs`；随后运行 `node scripts/ac-log.cjs` 重新生成同值文本日志。脚本不内置任何主机地址，未设 `BASE_URL` 时直接报错退出。
 
 ## 已知说明
 

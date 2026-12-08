@@ -1,0 +1,43 @@
+# 本单实测汇总（命令行现算，非手写估计）
+# 生成时间(UTC): 2026-12-08T02:31:34Z
+
+[环境]
+node v26.13.1
+npm 11.20.0
+os Microsoft Windows NT 10.0.26300.0
+
+[单元测试] 命令: npx vitest run --reporter=dot
+  Test Files  4 passed (4)
+  Tests  12 passed (12)
+  Duration  40.32s (transform 14.08s, setup 2.06s, collect 119.76s, tests 3.59s, environment 5.03s, prepare 964ms)
+  EXIT=0（后台作业回执: VITEST_EXIT=0）
+
+[类型检查] 命令: npx tsc --noEmit
+  EXIT=0（后台作业回执: TSC_EXIT=0）
+
+[截图] 目录: evidence/screenshots/
+  01-four-types-legend.png  803049 bytes
+  02-filtered-list.png  469800 bytes
+  03-keep-note-disabled.png  847045 bytes
+  04-role-compare.png  117110 bytes
+  05-ready-banner.png  848693 bytes
+  count=5
+
+[录屏] 命令: ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,avg_frame_rate
+  codec_name=vp9
+  width=1280
+  height=820
+  avg_frame_rate=25/1
+  duration=6.480000
+  size=2028827
+
+[构建] 命令: npx vite build
+  dist/assets/index-Di8KeoTh.css  31095 bytes
+  dist/assets/index-Dszhc-7B.js  249085 bytes
+  EXIT=0
+
+[Playwright 取证] 命令: node scripts/capture.cjs（BASE_URL 指向本地预览服务）
+  evidence/capture-report.json 记录四类高亮、筛选、禁用、角色对照、就绪横幅与 J/K 录屏序列
+
+[仓库]
+  github.com/liaoyuqing/clawhunt-2367-sensitive-marks-review

@@ -103,7 +103,6 @@ export function DispositionPanel({
             rows={3}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="请填写处置说明，至少 5 个字"
           />
           {!noteValid(note) && (
             <div className="dp-note-error" data-testid="note-error">请填写至少 5 个字</div>
