@@ -1,0 +1,68 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { SensitivePage } from '../../src/pages/SensitivePage';
+import { __resetMock } from '../../src/services/ipSensitive';
+
+function activeRowId(): string | null {
+  const active = document.querySelector('.mark-item--active') as HTMLElement | null;
+  return active ? active.getAttribute('data-mark-id') : null;
+}
+
+describe('AC4 J/K 在待处置标记之间跳转', () => {
+  beforeEach(() => __resetMock());
+
+  it('J 依次跳到待处置标记并循环，K 反向', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+
+    const pendingIds = screen
+      .getAllByTestId('mark-item')
+      .filter((el) => el.getAttribute('data-mark-status') === 'pending')
+      .map((el) => el.getAttribute('data-mark-id'));
+    expect(pendingIds.length).toBeGreaterThanOrEqual(3);
+
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(pendingIds[0]);
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(pendingIds[1]);
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(pendingIds[2]);
+    // K 反向
+    await user.keyboard('k');
+    expect(activeRowId()).toBe(pendingIds[1]);
+    await user.keyboard('k');
+    expect(activeRowId()).toBe(pendingIds[0]);
+    // 到边界再 K 循环到末尾
+    await user.keyboard('k');
+    expect(activeRowId()).toBe(pendingIds[pendingIds.length - 1]);
+  });
+
+  it('输入框聚焦时按 J 不跳转', async () => {
+    const user = userEvent.setup();
+    render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    // 打开保留面板让说明框出现
+    const firstPending = screen.getAllByTestId('mark-item').find((el) => el.getAttribute('data-mark-status') === 'pending')!;
+    await user.click(firstPending);
+    await user.click(screen.getByTestId('act-keep'));
+    const note = screen.getByTestId('disposition-note');
+    await user.click(note);
+    const before = activeRowId();
+    await user.keyboard('j');
+    expect(activeRowId()).toBe(before);
+  });
+
+  it('unmount 后按 J 不再触发跳转', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<SensitivePage />);
+    await waitFor(() => expect(screen.getByTestId('sensitive-page')).toBeInTheDocument());
+    await user.keyboard('j');
+    expect(activeRowId()).toBeTruthy();
+    unmount();
+    // 卸载后 DOM 清空，keydown 不应报错
+    await user.keyboard('j');
+    expect(document.querySelector('.mark-item--active')).toBeNull();
+  });
+});

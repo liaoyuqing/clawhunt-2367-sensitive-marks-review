@@ -1,0 +1,85 @@
+{
+  "ac1": {
+    "segments": 17,
+    "types": [
+      "pii",
+      "commercial",
+      "other",
+      "brand"
+    ],
+    "colorCount": 4,
+    "iconsOk": true,
+    "legend": [
+      "pii",
+      "commercial",
+      "brand",
+      "other"
+    ]
+  },
+  "ac_filter": {
+    "rows": 3,
+    "sample": [
+      {
+        "type": "commercial",
+        "status": "pending"
+      },
+      {
+        "type": "commercial",
+        "status": "pending"
+      },
+      {
+        "type": "commercial",
+        "status": "pending"
+      }
+    ]
+  },
+  "ac2": {
+    "disabled": true,
+    "error": true
+  },
+  "ac3": {
+    "staffHasOverride": false,
+    "supervisorHasOverride": true
+  },
+  "ac5": {
+    "pendingText": "待处置 0 条",
+    "banner": true
+  },
+  "ac4_video": {
+    "sequence": [
+      {
+        "label": "start",
+        "active": null,
+        "t": 1526
+      },
+      {
+        "label": "j1",
+        "active": "mk-001",
+        "t": 2384
+      },
+      {
+        "label": "j2",
+        "active": "mk-002",
+        "t": 3213
+      },
+      {
+        "label": "j3",
+        "active": "mk-004",
+        "t": 4039
+      },
+      {
+        "label": "k1",
+        "active": "mk-002",
+        "t": 4864
+      },
+      {
+        "label": "k2",
+        "active": "mk-001",
+        "t": 5678
+      }
+    ],
+    "durationMs": 6680,
+    "file": "E:\\AI接单\\Clawhunt-4\\delivery\\work\\2367\\evidence\\recordings\\jk-navigation.webm",
+    "size": 2086436
+  }
+}

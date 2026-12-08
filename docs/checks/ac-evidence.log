@@ -1,0 +1,36 @@
+# AC 证据日志（与截图/录屏同值；由 Playwright 真实渲染与 vitest 实测生成）
+# 生成时间: 2026-12-08T02:10:07.185Z
+# 字段: AC | 状态项 | 期望值 | 实测值 | 证据文件
+
+## AC1 四类标记不同底色与图标，图例完整（截图）
+AC1 | 高亮片段出现类型数 | =4 | 4（pii,commercial,other,brand） | evidence/screenshots/01-four-types-legend.png
+AC1 | 不同底色去重个数 | =4 | 4 | evidence/screenshots/01-four-types-legend.png
+AC1 | 每个高亮内含对应图标 | 全部 true | true | evidence/screenshots/01-four-types-legend.png
+AC1 | 图例四项 data-type | pii,commercial,brand,other | pii,commercial,brand,other | evidence/screenshots/01-four-types-legend.png
+AC1 | 重叠片段按优先级取色且 data-mark-ids 含全部 id | 选中 2 条 id，取高优先级色 | 单测 ac1 通过（commercial 优先于 other，2 条 id） | docs/tests/ac1-highlight.test.tsx / docs/checks/vitest-output.log
+
+## AC2 选择「保留」不填说明时无法提交（单元测试）
+AC2 | 未填说明时提交按钮 disabled | true | true | evidence/screenshots/03-keep-note-disabled.png
+AC2 | 未填时显示错误提示「请填写至少 5 个字」 | true | true | evidence/screenshots/03-keep-note-disabled.png
+AC2 | 填 4 字仍 disabled / 填 5 字变可点 | 4字 true / 5字 false | 单测 ac2 通过 | docs/tests/ac2-disposition.test.tsx / docs/checks/vitest-output.log
+
+## AC3 非主管看不到 need_license 改为保留按钮（单元测试）
+AC3 | 非主管渲染后 override-to-keep 节点 | null | 存在? false | evidence/screenshots/04-role-compare.png
+AC3 | 主管渲染后 override-to-keep 节点 | 存在且可点 | 存在? true | evidence/screenshots/04-role-compare.png
+AC3 | 后端非主管 need_license→keep 返回 403 | OVERRIDE_FORBIDDEN/403 | 单测 ac3 通过 | docs/tests/ac3-permission.test.tsx / docs/checks/vitest-output.log
+
+## AC4 J/K 在待处置标记之间跳转（录屏）
+AC4 | 开始未选中 | null | null | evidence/recordings/jk-navigation.webm
+AC4 | J#1 跳到第 1 条待处置 | mk-001 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | J#2 跳到第 2 条待处置 | mk-002 | mk-002 | evidence/recordings/jk-navigation.webm
+AC4 | J#3 跳过已处置(mk-003) 到 mk-004 | mk-004 | mk-004 | evidence/recordings/jk-navigation.webm
+AC4 | K#1 上一条 | mk-002 | mk-002 | evidence/recordings/jk-navigation.webm
+AC4 | K#2 上一条 | mk-001 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | 录屏时长(<20s) | <20000ms | 6680ms | evidence/recordings/jk-navigation.webm
+AC4 | 录屏文件大小 | 存在 | 2086436 bytes | evidence/recordings/jk-navigation.webm
+AC4 | J/K 循环 / 输入框不响应 / unmount 失效 | 3 条单测通过 | 12 passed 中 ac4 3 项通过 | docs/tests/ac4-keyboard.test.tsx / docs/checks/vitest-output.log
+
+## 附加 筛选与就绪横幅
+Filter | type=commercial&status=pending 列表行数 | 仅 commercial/pending | ["commercial/pending","commercial/pending","commercial/pending"] | evidence/screenshots/02-filtered-list.png
+Ready | 全部处置后待处置数 | 0 | 待处置 0 条 | evidence/screenshots/05-ready-banner.png
+Ready | 全部处置后出现就绪横幅 | true | true | evidence/screenshots/05-ready-banner.png
