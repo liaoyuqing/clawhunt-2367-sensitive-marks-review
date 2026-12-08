@@ -14,7 +14,9 @@
       "commercial",
       "brand",
       "other"
-    ]
+    ],
+    "sessionBadge": "当前登录：周敏（主管）",
+    "hasSelect": false
   },
   "ac_filter": {
     "rows": 3,
@@ -39,7 +41,11 @@
   },
   "ac3": {
     "staffHasOverride": false,
-    "supervisorHasOverride": true
+    "supervisorHasOverride": true,
+    "staffBadge": "当前登录：李哲（普通员工）",
+    "supervisorBadge": "当前登录：周敏（主管）",
+    "staffUrl": "?as=agent",
+    "supervisorUrl": "/"
   },
   "ac5": {
     "pendingText": "待处置 0 条",
@@ -50,36 +56,36 @@
       {
         "label": "start",
         "active": null,
-        "t": 1427
+        "t": 1393
       },
       {
         "label": "j1",
         "active": "mk-001",
-        "t": 2252
+        "t": 2213
       },
       {
         "label": "j2",
         "active": "mk-002",
-        "t": 3076
+        "t": 3033
       },
       {
         "label": "j3",
         "active": "mk-004",
-        "t": 3890
+        "t": 3852
       },
       {
         "label": "k1",
         "active": "mk-002",
-        "t": 4707
+        "t": 4670
       },
       {
         "label": "k2",
         "active": "mk-001",
-        "t": 5523
+        "t": 5486
       }
     ],
-    "durationMs": 6534,
+    "durationMs": 6500,
     "file": "evidence/recordings/jk-navigation.webm",
-    "size": 2028827
+    "size": 2006444
   }
 }

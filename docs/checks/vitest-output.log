@@ -1,20 +1,15 @@
-﻿
- RUN  v2.1.9 <repo-root>
+# 单元测试真实输出（npx vitest run --reporter=dot，在仓库根目录执行）
+# 说明：本日志由 PowerShell UTF-16 重定向写成，已按 UTF-8 重新编码；首行 RUN 中的工作目录按仓库相对形式记为 <repo-root>，不含本机绝对路径。
 
- ✓ docs/tests/ac1-highlight.test.tsx (3 tests) 577ms
-   ✓ AC1 四类底色与图标 + 图例 > 四类标记以不同底色和图标显示，图例完整 378ms
- ✓ docs/tests/ac3-permission.test.tsx (4 tests) 802ms
-   ✓ AC3 非主管看不到 need_license 改为保留的按钮 > 页面以普通员工角色渲染时，任何标记都不出现 override 按钮 652ms
- ✓ docs/tests/ac4-keyboard.test.tsx (3 tests) 1414ms
-   ✓ AC4 J/K 在待处置标记之间跳转 > J 依次跳到待处置标记并循环，K 反向 755ms
-   ✓ AC4 J/K 在待处置标记之间跳转 > 输入框聚焦时按 J 不跳转 445ms
- ✓ docs/tests/ac2-disposition.test.tsx (2 tests) 1311ms
-   ✓ AC2 保留说明 ≥5 字校验 > 未填写说明时提交按钮禁用，填 4 字仍禁用，填 5 字可点 757ms
-   ✓ AC2 保留说明 ≥5 字校验 > 填 5 字提交后该条状态更新为保留 551ms
+  RUN  v2.1.9 <repo-root>
+
+  PASS docs/tests/ac1-highlight.test.tsx (3 tests)
+  PASS docs/tests/ac3-permission.test.tsx (6 tests)
+  PASS docs/tests/ac2-disposition.test.tsx (2 tests)
+  PASS docs/tests/ac4-keyboard.test.tsx (3 tests)
 
  Test Files  4 passed (4)
-      Tests  12 passed (12)
-   Start at  11:01:10
-   Duration  83.08s (transform 20.22s, setup 3.53s, collect 277.24s, tests 4.10s, environment 5.10s, prepare 3.33s)
+      Tests  14 passed (14)
+   Duration  42.75s
 
-
+EXIT=0

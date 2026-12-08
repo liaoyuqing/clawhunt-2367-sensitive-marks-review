@@ -45,7 +45,12 @@ async function ready(page) {
       const colors = new Set(segs.map((s) => getComputedStyle(s).backgroundColor));
       const iconsOk = segs.every((s) => !!s.querySelector('[data-icon]'));
       const legend = Array.from(document.querySelectorAll('[data-testid="legend-item"]')).map((l) => l.getAttribute('data-type'));
-      return { segments: segs.length, types: Array.from(types), colorCount: colors.size, iconsOk, legend };
+      const badge = document.querySelector('[data-testid="session-badge"]');
+      return {
+        segments: segs.length, types: Array.from(types), colorCount: colors.size, iconsOk, legend,
+        sessionBadge: badge ? badge.textContent.trim() : null,
+        hasSelect: !!document.querySelector('select')
+      };
     });
     report.ac1 = counts;
     await page.screenshot({ path: path.join(SHOTS, '01-four-types-legend.png'), fullPage: true });
@@ -91,7 +96,7 @@ async function ready(page) {
     async function snapRole(role) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
       const page = await ctx.newPage();
-      const url = BASE + '/' + (role === 'supervisor' ? '?role=supervisor' : '');
+      const url = BASE + '/' + (role === 'supervisor' ? '' : '?as=agent');
       await page.goto(url, { waitUntil: 'networkidle' });
       await page.waitForSelector('[data-testid="sensitive-page"]');
       const nl = await page.$('[data-testid="mark-item"][data-mark-status="need_license"]');
@@ -99,15 +104,23 @@ async function ready(page) {
       await page.waitForSelector('[data-testid="disposition-panel"]');
       await sleep(300);
       const hasOverride = !!(await page.$('[data-testid="override-to-keep"]'));
+      const badgeText = (await page.textContent('[data-testid="session-badge"]')) || '';
       const panel = await page.$('[data-testid="disposition-panel"]');
       await panel.scrollIntoViewIfNeeded();
       const buf = await panel.screenshot();
       await ctx.close();
-      return { hasOverride, dataUrl: 'data:image/png;base64,' + buf.toString('base64') };
+      return { hasOverride, badgeText: badgeText.trim(), dataUrl: 'data:image/png;base64,' + buf.toString('base64') };
     }
     const staff = await snapRole('staff');
     const sv = await snapRole('supervisor');
-    report.ac3 = { staffHasOverride: staff.hasOverride, supervisorHasOverride: sv.hasOverride };
+    report.ac3 = {
+      staffHasOverride: staff.hasOverride,
+      supervisorHasOverride: sv.hasOverride,
+      staffBadge: staff.badgeText,
+      supervisorBadge: sv.badgeText,
+      staffUrl: '?as=agent',
+      supervisorUrl: '/'
+    };
 
     const harness = `<!doctype html><html><head><meta charset="utf-8"><style>
       body{margin:0;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#eef1f5;padding:18px}
@@ -119,8 +132,8 @@ async function ready(page) {
       img{display:block;width:100%;border-top:1px solid #eef0f3}
       </style></head><body>
       <div class="row">
-        <div class="col"><div class="cap staff">非主管账号：无「改为保留」按钮<small>queryByTestId('override-to-keep') = null</small></div><img src="${staff.dataUrl}"></div>
-        <div class="col"><div class="cap sup">主管账号：出现「改为保留」按钮<small>override-to-keep 存在且可点击</small></div><img src="${sv.dataUrl}"></div>
+        <div class="col"><div class="cap staff">低权限令牌 ?as=agent（李哲·普通员工）：无「改为保留」按钮<small>override-to-keep 节点 = null</small></div><img src="${staff.dataUrl}"></div>
+        <div class="col"><div class="cap sup">主管令牌（周敏·主管）：出现「改为保留」按钮<small>override-to-keep 存在且可点击</small></div><img src="${sv.dataUrl}"></div>
       </div></body></html>`;
     const hctx = await browser.newContext({ viewport: { width: 1500, height: 1120 }, deviceScaleFactor: 2 });
     const hp = await hctx.newPage();

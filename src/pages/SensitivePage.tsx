@@ -5,6 +5,7 @@ import { buildSegments } from '../lib/segment';
 import { pendingCount, isDisposed, canOverrideToKeep } from '../lib/marks';
 import { TYPE_PRIORITY } from '../lib/typeMeta';
 import { useMarkNavigation } from '../hooks/useMarkNavigation';
+import { resolveSession, type Session } from '../services/session';
 import {
   ApiError,
   addMark,
@@ -21,13 +22,16 @@ import { LegendBar } from '../components/LegendBar';
 import { SelectionAddDialog, SelectionInput } from '../components/SelectionAddDialog';
 import { ReadyBanner } from '../components/ReadyBanner';
 
-type Role = 'supervisor' | 'staff';
+/** `?as=agent` 只选择更低权限的预置演示令牌；不传则以主管演示身份进入。 */
+const DEMO_TOKENS = { agent: 'tok-agent', supervisor: 'tok-supervisor' } as const;
 
-function readQuery(): { filter: FilterState; role: Role; activeType: MarkType | null } {
+type DemoActor = keyof typeof DEMO_TOKENS;
+
+function readQuery(): { filter: FilterState; actor: DemoActor; activeType: MarkType | null } {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const types = params.get('types');
   const statuses = params.get('statuses');
-  const role = (params.get('role') === 'supervisor' ? 'supervisor' : 'staff') as Role;
+  const actor: DemoActor = params.get('as') === 'agent' ? 'agent' : 'supervisor';
   const activeType = (params.get('only') as MarkType) || null;
   return {
     filter: {
@@ -35,18 +39,18 @@ function readQuery(): { filter: FilterState; role: Role; activeType: MarkType | 
       statuses: statuses ? (statuses.split(',').filter(Boolean) as MarkStatus[]) : [],
       onlyPending: params.get('onlyPending') === '1'
     },
-    role,
+    actor,
     activeType
   };
 }
 
-function writeQuery(filter: FilterState, role: Role, activeType: MarkType | null) {
+function writeQuery(filter: FilterState, actor: DemoActor, activeType: MarkType | null) {
   if (typeof window === 'undefined' || !window.history) return;
   const params = new URLSearchParams();
   if (filter.types.length) params.set('types', filter.types.join(','));
   if (filter.statuses.length) params.set('statuses', filter.statuses.join(','));
   if (filter.onlyPending) params.set('onlyPending', '1');
-  if (role === 'supervisor') params.set('role', 'supervisor');
+  if (actor === 'agent') params.set('as', 'agent');
   if (activeType) params.set('only', activeType);
   const qs = params.toString();
   const next = window.location.pathname + (qs ? '?' + qs : '');
@@ -58,7 +62,9 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [perms, setPerms] = useState<Permissions>({ permissions: [] });
   const [filter, setFilter] = useState<FilterState>(initial.current.filter);
-  const [role, setRole] = useState<Role>(initial.current.role);
+  const actor = initial.current.actor;
+  const [session, setSession] = useState<Session | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [activeType, setActiveType] = useState<MarkType | null>(initial.current.activeType);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [navId, setNavId] = useState<string | null>(null);
@@ -70,18 +76,26 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
   const listRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    const [t, p] = await Promise.all([getTranscript(projectId), getPermissions(role)]);
-    setTranscript(t);
-    setPerms(p);
-  }, [projectId, role]);
+    try {
+      // 前端只持令牌，角色由服务端解析；令牌非法时服务层返回 401。
+      const me = resolveSession(DEMO_TOKENS[actor]);
+      const [t, p] = await Promise.all([getTranscript(projectId, me), getPermissions(me)]);
+      setSession(me);
+      setTranscript(t);
+      setPerms(p);
+      setAuthError(null);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : '会话失效');
+    }
+  }, [projectId, actor]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   useEffect(() => {
-    writeQuery(filter, role, activeType);
-  }, [filter, role, activeType]);
+    writeQuery(filter, actor, activeType);
+  }, [filter, actor, activeType]);
 
   const marks: Mark[] = transcript?.marks ?? [];
   const supervisor = checkSupervisor(perms);
@@ -142,7 +156,8 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
     setBusy(true);
     setBanner(null);
     try {
-      const updated = await updateMark(projectId, mark.id, { action, note }, perms);
+      if (!session) throw new ApiError('UNAUTHENTICATED', 401, '会话已失效');
+      const updated = await updateMark(projectId, mark.id, { next: action, note }, session);
       setTranscript((prev) =>
         prev ? { ...prev, marks: prev.marks.map((m) => (m.id === updated.id ? updated : m)) } : prev
       );
@@ -162,6 +177,10 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
 
   const handleAddSubmit = async (payload: { type: MarkType; reason: string }) => {
     if (!selection) return;
+    if (!session) {
+      setAddError('会话已失效，请刷新页面');
+      return;
+    }
     try {
       const mark = await addMark({
         project_id: projectId,
@@ -169,7 +188,7 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
         end: selection.end,
         type: payload.type,
         reason: payload.reason
-      });
+      }, session);
       setTranscript((prev) => (prev ? { ...prev, marks: [...prev.marks, mark] } : prev));
       setDialogOpen(false);
       setSelection(null);
@@ -189,25 +208,35 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
 
   const toggleLegend = (t: MarkType) => setActiveType((cur) => (cur === t ? null : t));
 
-  if (!transcript) {
+  if (authError) {
+    return <div className="page-loading" data-testid="auth-error">会话无效：{authError}</div>;
+  }
+  if (!transcript || !session) {
     return <div className="page-loading" data-testid="page-loading">正在加载转写全文…</div>;
   }
 
   return (
-    <div className="sensitive-page" data-testid="sensitive-page" data-role={role} data-pending={pending}>
+    <div className="sensitive-page" data-testid="sensitive-page" data-role={supervisor ? 'supervisor' : 'staff'} data-pending={pending}>
       <header className="page-header">
         <div className="header-title">
           <h1>敏感内容标红视图与逐条处置</h1>
           <span className="header-sub">工作台 / 个人 IP 内容助手 / 项目 {projectId}</span>
         </div>
         <div className="header-actions">
-          <label className="role-switch" data-testid="role-switch">
-            当前账号：
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)} data-testid="role-select">
-              <option value="staff">普通员工</option>
-              <option value="supervisor">主管</option>
-            </select>
-          </label>
+          <span className="session-badge" data-testid="session-badge" data-supervisor={supervisor ? '1' : '0'}>
+            当前登录：{session.name}（{supervisor ? '主管' : '普通员工'}）
+          </span>
+          <a
+            className="session-switch"
+            data-testid="session-switch"
+            href={actor === 'agent' ? '/' : '/?as=agent'}
+            onClick={(e) => {
+              e.preventDefault();
+              window.location.assign(actor === 'agent' ? '/' : '/?as=agent');
+            }}
+          >
+            {actor === 'agent' ? '切回主管演示账号' : '切换演示账号'}
+          </a>
           <div className="pending-chip" data-testid="pending-count">
             待处置 <strong>{pending}</strong> 条
           </div>

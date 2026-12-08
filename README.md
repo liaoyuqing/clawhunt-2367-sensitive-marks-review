@@ -16,7 +16,7 @@
 - 本地开发：`npm run dev`（Vite 开发服务器，端口 5273，仅本机回环）。
 - 生产构建：`npm run build`，产物输出到 `dist/`。
 - 类型检查：`npm run typecheck`，期望输出为空并按退出码 0 结束。
-- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 12 passed`。
+- 单元测试：`npm test`，期望 `Test Files 4 passed / Tests 14 passed`。
 - 预览构建产物：`npm run preview`（端口 5273）。
 
 ## 目录结构
@@ -32,7 +32,8 @@ src/
   components/SelectionAddDialog    全文选词新增标记
   components/ReadyBanner           全部处置后的发布就绪横幅
   components/TypeIcon              四类专属图标
-  services/ipSensitive.ts          接口桩（内存 mock 后端，契约见下）
+  services/session.ts              服务端令牌表与 resolveSession（401 来源）
+  services/ipSensitive.ts          接口桩（内存 mock 后端，契约见下；每次调用先校验令牌）
   lib/segment.ts                   区间求交切片纯函数
   lib/marks.ts                     状态机与可用操作判定
   lib/typeMeta.ts                  配色、优先级、标签常量
@@ -49,11 +50,12 @@ scripts/measure-log.cjs            由测试/构建产物与 capture-report.json
 
 ## 接口契约（mock 同此实现）
 
+- 所有接口都带会话令牌（`Authorization: <token>` 语义）；令牌无效或缺失一律 401，不做匿名兜底。
 - `GET /api/ip/projects/{id}/transcript` → `{ project_id, text, marks[] }`
-- `PATCH /api/ip/marks/{markId}` body `{ action:'keep'|'delete'|'need_license', note }` → `{ mark }`
+- `PATCH /api/ip/marks/{markId}` body `{ next:'keep'|'delete'|'need_license', note }` → `{ mark }`
 - `POST /api/ip/marks` body `{ project_id,start,end,type,reason }` → `{ mark }`（区间已存在返回 409）
-- `GET /api/iam/me/permissions` → `{ permissions:[] }`，含 `ip.sensitive.override_license` 即为主管
-- 错误码：`OVERRIDE_FORBIDDEN`（403，非主管改保留）、`NOTE_TOO_SHORT`（422，说明不足 5 字）、`MARK_EXISTS`（409）
+- `GET /api/iam/me/permissions` → `{ permissions:[] }`，含 `ip.sensitive.override_license` 即为主管；权限集合由服务端按令牌角色下发
+- 错误码：`UNAUTHENTICATED`（401，令牌缺失/未知）、`OVERRIDE_FORBIDDEN`（403，非主管改保留）、`NOTE_TOO_SHORT`（422，说明不足 5 字）、`MARK_EXISTS`（409）
 
 marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'rule'|'model'|'both'|'manual', reason, confidence, status:'pending'|'kept'|'deleted'|'need_license', note, updated_by, updated_at }`。
 
@@ -88,7 +90,14 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 | 需补授权（说明 ≥ 5 字） | 可 | 可 |
 | need_license 改为保留 | 按钮不渲染 | 可 |
 
-非主管账号不渲染 `override-to-keep` 节点（不是置灰）；后端对非主管仍返回 403，前端捕获后提示「该操作需要主管权限」。
+## 会话与演示账号（安全模型）
+
+- 角色只存在于服务端令牌表 `src/services/session.ts` 的 `MOCK_TOKENS`：`tok-supervisor`（周敏·主管）、`tok-agent`（李哲·普通员工）。
+- 页面顶部没有账号下拉，只有只读徽标 `session-badge`（`当前登录：周敏（主管）`）与文本链接「切换演示账号」，后者只改 URL `?as=agent` 选中**更低权限**的预置令牌，无法构造主管令牌。
+- 前端不保存 `isSupervisor` 布尔量：按钮可见性来自 `getPermissions(session)` 返回值，越权拦截来自服务层 `updateMark`（401/403）。
+- 服务层每次写调用重新走 令牌 → 角色 → 状态机；请求体里伪造的 `role` / `isSupervisor` 字段被忽略。
+- 非主管令牌下 `override-to-keep` 节点不渲染（不是置灰）；即使绕过 UI 直调服务层仍返回 403。
+- 演示环境使用内存令牌表，生产替换为真实会话服务，接口语义不变。
 
 ## 快捷键
 
@@ -98,13 +107,13 @@ marks 元素：`{ id,start,end,type:'pii'|'commercial'|'brand'|'other', source:'
 
 ## 证据与复跑
 
-- 截图：`evidence/screenshots/`（01 四类高亮含图例、02 筛选后列表、03 保留说明不足按钮禁用、04 非主管与主管对照、05 全部处置后就绪横幅）。
-- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长以容器计 6.48 秒（`ffprobe` duration=6.480000）、以端到端墙钟计约 6.5 秒（`capture-report.json` 的 `ac4_video.durationMs`=6534），连续按 J 三次、K 两次，可见高亮在待处置条目间移动并跳过已处置条目。
+- 截图：`evidence/screenshots/`（01 四类高亮含图例与只读会话徽标、02 筛选后列表、03 保留说明不足按钮禁用、04 低权限令牌与主管令牌对照、05 全部处置后就绪横幅）。
+- 录屏：`evidence/recordings/jk-navigation.webm`。**视频为外部录屏（Playwright 对真实浏览器页面录制），非任何平台导出**，时长以容器计 6.44 秒（`ffprobe` 现测）、以端到端墙钟计 6.5 秒（`capture-report.json` 的 `ac4_video.durationMs`），连续按 J 三次、K 两次，可见高亮在待处置条目间移动并跳过已处置条目。
 - 机器可读日志：`docs/checks/ac-evidence.log`（AC / 状态项 / 期望值 / 实测值 / 证据文件）；`docs/checks/vitest-output.log`（真实测试输出）；`docs/checks/measure.log`（测试数、退出码、构建产物、文件大小、录屏时长的命令行现算结果）。
 - 重新取证：先 `npm run build` 并启动 `npm run preview`，再用环境变量 `BASE_URL` 指定预览地址、`PW_PATH` 指向本地 Playwright 安装目录，运行 `node scripts/capture.cjs`；随后依次运行 `node scripts/ac-log.cjs` 与 `node scripts/measure-log.cjs` 重新生成同值文本日志。脚本不内置任何主机地址，未设 `BASE_URL` 时直接报错退出。
 - 日志里的路径一律写仓库相对形式（`vitest-output.log` 首行记为 `RUN v2.1.9 <repo-root>`），不含本机绝对路径。
 
 ## 已知说明
 
-- 全部数据来自 `src/mock/sensitive.ts`，接口为内存接口桩，尚未对接真实后端。
+- 全部数据来自 `src/mock/sensitive.ts`，接口为内存接口桩，尚未对接真实后端；令牌表同样是内存演示数据，生产必须换真实会话服务。
 - 客户名称、真实个人与企业信息一律未出现，示例手机号/证件号/邮箱均为虚构或掩码。

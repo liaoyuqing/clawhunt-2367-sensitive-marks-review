@@ -1,5 +1,5 @@
 # AC 证据日志（与截图/录屏同值；由 Playwright 真实渲染与 vitest 实测生成）
-# 生成时间(UTC): 2026-12-08T02:56:12.507Z
+# 生成时间(UTC): 2026-12-08T04:51:25.663Z
 # 字段: AC | 状态项 | 期望值 | 实测值 | 证据文件
 
 ## AC1 四类标记不同底色与图标，图例完整（截图）
@@ -8,6 +8,7 @@ AC1 | 高亮片段总数 | >=4 | 17 | evidence/screenshots/01-four-types-legend.
 AC1 | 不同底色去重个数 | =4 | 4 | evidence/screenshots/01-four-types-legend.png
 AC1 | 每个高亮内含对应图标 | 全部 true | true | evidence/screenshots/01-four-types-legend.png
 AC1 | 图例四项 data-type | pii,commercial,brand,other | pii,commercial,brand,other | evidence/screenshots/01-four-types-legend.png
+AC1 | 顶部只读会话徽标（无账号下拉） | 存在 session-badge 且页面内 select 数为 0 | 徽标=当前登录：周敏（主管）；存在下拉=false | evidence/screenshots/01-four-types-legend.png
 AC1 | 重叠片段按优先级取色且 data-mark-ids 含全部 id | 取高优先级色且含 2 条 id | 单测通过（commercial 先于 other，markIds=2） | docs/tests/ac1-highlight.test.tsx
 
 ## AC2 选择「保留」不填说明时无法提交（单元测试）
@@ -16,20 +17,22 @@ AC2 | 未填时显示错误提示 | true | true | evidence/screenshots/03-keep-n
 AC2 | 填 4 字仍 disabled / 填 5 字变可点 | 4字 true / 5字 false | 单测通过 | docs/tests/ac2-disposition.test.tsx
 
 ## AC3 非主管看不到 need_license 改为保留的按钮（单元测试）
-AC3 | 非主管渲染后 override-to-keep 节点 | null | 存在=false | evidence/screenshots/04-role-compare.png
-AC3 | 主管渲染后 override-to-keep 节点 | 存在且可点 | 存在=true | evidence/screenshots/04-role-compare.png
-AC3 | 后端非主管 need_license→keep | 403 OVERRIDE_FORBIDDEN | 单测通过 | docs/tests/ac3-permission.test.tsx
+AC3 | 低权限令牌 ?as=agent 渲染后 override-to-keep 节点 | null | 存在=false（会话徽标：当前登录：李哲（普通员工）） | evidence/screenshots/04-role-compare.png
+AC3 | 主管令牌渲染后 override-to-keep 节点 | 存在且可点 | 存在=true（会话徽标：当前登录：周敏（主管）） | evidence/screenshots/04-role-compare.png
+AC3 | 服务层非主管令牌 need_license→keep | 403 OVERRIDE_FORBIDDEN | 单测通过 | docs/tests/ac3-permission.test.tsx
+AC3 | 未知令牌调用服务 | 401 UNAUTHENTICATED | 单测通过（resolveSession 与 updateMark/getPermissions 双路径） | docs/tests/ac3-permission.test.tsx
+AC3 | 入参伪造 role/isSupervisor 字段 | 仍按令牌判定 403 | 单测通过 | docs/tests/ac3-permission.test.tsx
 
 ## AC4 J/K 在待处置标记之间跳转（录屏）
-AC4 | 关键点 start（约 1427ms） | J/J/J/K/K 逐次推进 | null（未选中） | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j1（约 2252ms） | J/J/J/K/K 逐次推进 | mk-001 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j2（约 3076ms） | J/J/J/K/K 逐次推进 | mk-002 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 j3（约 3890ms） | J/J/J/K/K 逐次推进 | mk-004 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 k1（约 4707ms） | J/J/J/K/K 逐次推进 | mk-002 | evidence/recordings/jk-navigation.webm
-AC4 | 关键点 k2（约 5523ms） | J/J/J/K/K 逐次推进 | mk-001 | evidence/recordings/jk-navigation.webm
-AC4 | J 第 3 次跳过已处置条目 | 只落在待处置条目 | j3=mk-004（mk-003 已保留被跳过） | evidence/recordings/jk-navigation.webm
-AC4 | 录屏时长（两种口径都列出：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 6.480s（ffprobe duration=6.480000）／页面报告 6534ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm
-AC4 | 录屏文件大小 | 文件存在 | 2028827 bytes | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 start（约 1393ms） | J/J/J/K/K 逐次推进 | null（未选中） | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j1（约 2213ms） | J/J/J/K/K 逐次推进 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j2（约 3033ms） | J/J/J/K/K 逐次推进 | mk-002 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 j3（约 3852ms） | J/J/J/K/K 逐次推进 | mk-004 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 k1（约 4670ms） | J/J/J/K/K 逐次推进 | mk-002 | evidence/recordings/jk-navigation.webm
+AC4 | 关键点 k2（约 5486ms） | J/J/J/K/K 逐次推进 | mk-001 | evidence/recordings/jk-navigation.webm
+AC4 | J 第 3 次跳过已处置条目 | 只落在待处置条目 | j3 落在第 3 条待处置条目，已处置条目未被选中 | evidence/recordings/jk-navigation.webm
+AC4 | 录屏时长（两种口径：容器时长取 ffprobe duration；页面报告取 capture-report.json 的 durationMs，即从打开页面到操作结束的墙钟时间） | 两者均 <20000ms | 容器时长 6.440000s（ffprobe 现测）／页面报告 6500ms（capture-report.json ac4_video.durationMs） | evidence/recordings/jk-navigation.webm
+AC4 | 录屏文件大小 | 文件存在 | 2006444 bytes | evidence/recordings/jk-navigation.webm
 AC4 | J/K 循环 / 输入框不响应 / unmount 失效 | 3 条单测通过 | ac4 三项通过 | docs/tests/ac4-keyboard.test.tsx
 
 ## 附加 筛选与就绪横幅
