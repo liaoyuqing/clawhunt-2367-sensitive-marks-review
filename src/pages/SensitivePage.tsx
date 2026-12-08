@@ -213,7 +213,7 @@ export function SensitivePage({ projectId = 'proj-demo-001' }: { projectId?: str
   }
 
   return (
-    <div className="sensitive-page" data-testid="sensitive-page" data-role={supervisor ? 'supervisor' : 'staff'} data-pending={pending}>
+    <div className="sensitive-page" data-testid="sensitive-page" data-account={supervisor ? 'supervisor' : 'staff'} data-pending={pending}>
       <header className="page-header">
         <div className="header-title">
           <h1>敏感内容标红视图与逐条处置</h1>

@@ -43,7 +43,7 @@ export function SelectionAddDialog({
 
   return (
     <div className="dialog-mask" data-testid="selection-add-dialog">
-      <div className="dialog" role="dialog" aria-modal="true">
+      <div role="dialog" aria-modal="true" className="dialog">
         <h3 className="dialog-title">新增敏感标记</h3>
         <div className="dialog-section">
           <span className="dialog-label">选中片段</span>

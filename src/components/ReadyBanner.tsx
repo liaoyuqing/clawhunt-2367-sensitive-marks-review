@@ -1,6 +1,6 @@
 export function ReadyBanner({ onGoPublish }: { onGoPublish: () => void }) {
   return (
-    <div className="ready-banner" data-testid="ready-banner" role="status">
+    <div role="status" className="ready-banner" data-testid="ready-banner">
       <span className="ready-icon" aria-hidden="true">✔</span>
       <div className="ready-text">
         <strong>全部标记已处置，可进入发布就绪</strong>
