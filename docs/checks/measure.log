@@ -1,5 +1,5 @@
 # 本单实测汇总（命令行现算，非手写估计）
-# 生成时间(UTC): 2026-12-08T06:42:09.582Z
+# 生成时间(UTC): 2026-12-08T07:03:13.980Z
 
 [环境]
 node v26.13.1
@@ -9,7 +9,7 @@ os Windows_NT 10.0.26300
 [单元测试] 命令: npx vitest run --reporter=dot
   Test Files  4 passed (4)
   Tests  18 passed (18)
-  Duration  44.51s (transform 12.04s, setup 4.89s, collect 139.54s, tests 3.89s, environment 9.00s, prepare 924ms)
+  Duration  36.77s (transform 12.92s, setup 2.24s, collect 111.06s, tests 4.73s, environment 5.17s, prepare 873ms)
   EXIT=0（原始输出见 docs/checks/vitest-output.log；首行 RUN 中的工程路径已按仓库相对形式记为 <repo-root>）
 
 [类型检查] 命令: npx tsc --noEmit
